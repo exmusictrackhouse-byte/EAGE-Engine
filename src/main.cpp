@@ -1,0 +1,57 @@
+#include <windows.h>
+#include <d3d11.h>
+#include <d3dcompiler.h>
+#include <DirectXMath.h>
+#include <wrl/client.h>
+#include <chrono>
+#include <stdexcept>
+#include <vector>
+#include <cmath>
+#include <cstring>
+#include <algorithm>
+#include <fstream>
+#include <iomanip>
+#include <string>
+#include <sstream>
+#include <limits>
+using Microsoft::WRL::ComPtr;
+using namespace DirectX;
+void check(HRESULT h){if(FAILED(h)) throw std::runtime_error("DirectX operation failed");}
+struct Vertex{XMFLOAT3 p,c,n; XMFLOAT2 uv;};
+struct Constants{XMFLOAT4X4 m; XMFLOAT4 light;};
+LRESULT CALLBACK proc(HWND w,UINT m,WPARAM a,LPARAM b){if(m==WM_DESTROY){PostQuitMessage(0);return 0;}return DefWindowProcW(w,m,a,b);}
+const char* shader=R"(
+cbuffer Scene:register(b0){row_major float4x4 m; float4 light;};
+struct V{float3 p:POSITION;float3 c:COLOR;float3 n:NORMAL;float2 uv:TEXCOORD;};
+struct P{float4 p:SV_POSITION;float3 c:COLOR;float3 n:NORMAL;float2 uv:TEXCOORD;};
+P vs(V v){P o;o.p=mul(float4(v.p,1),m);o.c=v.c;o.n=v.n;o.uv=v.uv;return o;}
+float4 ps(P p):SV_TARGET{float shade=.35+.65*saturate(dot(normalize(p.n),normalize(light.xyz)));float pattern=lerp(.83,1,step(.08,frac(p.uv.x))*step(.08,frac(p.uv.y)));return float4(p.c*shade*pattern,1);}
+)";
+struct Object { std::string name; float x,y,z,w,h,d,angle=0; XMFLOAT3 color; };
+class Engine{
+ std::vector<Object> objects; size_t selected=0; bool editing=false; bool oldKeys[256]{};
+ bool pressed(int k){bool n=(GetAsyncKeyState(k)&0x8000)!=0;bool r=n&&!oldKeys[k];oldKeys[k]=n;return r;}
+ void save(){std::ofstream out("scene.eage");out<<"EAGE_SCENE_1\n"<<objects.size()<<"\n"<<std::setprecision(9);for(auto& o:objects)out<<std::quoted(o.name)<<' '<<o.x<<' '<<o.y<<' '<<o.z<<' '<<o.w<<' '<<o.h<<' '<<o.d<<' '<<o.angle<<' '<<o.color.x<<' '<<o.color.y<<' '<<o.color.z<<'\n';if(!out)throw std::runtime_error("Scene save failed");}
+ bool load(){std::ifstream in("scene.eage");std::string header;size_t n;if(!(in>>header>>n)||header!="EAGE_SCENE_1"||n>20000)return false;std::vector<Object> temp;for(size_t i=0;i<n;i++){Object o;if(!(in>>std::quoted(o.name)>>o.x>>o.y>>o.z>>o.w>>o.h>>o.d>>o.angle>>o.color.x>>o.color.y>>o.color.z))return false;for(float v:{o.x,o.y,o.z,o.w,o.h,o.d,o.angle,o.color.x,o.color.y,o.color.z})if(!std::isfinite(v)||std::abs(v)>100000)return false;if(o.w<=0||o.h<=0||o.d<=0)return false;temp.push_back(o);}objects=std::move(temp);selected=0;return true;}
+
+ ComPtr<ID3D11Device> dev; ComPtr<ID3D11DeviceContext> ctx; ComPtr<IDXGISwapChain> swap;
+ ComPtr<ID3D11RenderTargetView> target; ComPtr<ID3D11DepthStencilView> depth;
+ ComPtr<ID3D11VertexShader> vs; ComPtr<ID3D11PixelShader> ps; ComPtr<ID3D11InputLayout> layout;
+ ComPtr<ID3D11Buffer> vb,cb; UINT count=0; UINT width=0,height=0; float x=0,y=8,z=-20,yaw=0,pitch=-.2f; bool dragging=false; POINT previous{}; ComPtr<ID3D11RasterizerState> solid,wire; bool wireMode=false, oldF=false;
+ void resize(UINT w,UINT h){ctx->OMSetRenderTargets(0,nullptr,nullptr);target.Reset();depth.Reset();check(swap->ResizeBuffers(0,w,h,DXGI_FORMAT_UNKNOWN,0));ComPtr<ID3D11Texture2D> back;check(swap->GetBuffer(0,IID_PPV_ARGS(&back)));check(dev->CreateRenderTargetView(back.Get(),nullptr,&target));D3D11_TEXTURE2D_DESC d{};d.Width=w;d.Height=h;d.MipLevels=d.ArraySize=1;d.Format=DXGI_FORMAT_D24_UNORM_S8_UINT;d.SampleDesc.Count=1;d.BindFlags=D3D11_BIND_DEPTH_STENCIL;ComPtr<ID3D11Texture2D> tex;check(dev->CreateTexture2D(&d,nullptr,&tex));check(dev->CreateDepthStencilView(tex.Get(),nullptr,&depth));width=w;height=h;}
+ public:
+ void init(HWND hwnd){DXGI_SWAP_CHAIN_DESC s{};s.BufferCount=2;s.BufferDesc.Format=DXGI_FORMAT_R8G8B8A8_UNORM;s.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT;s.OutputWindow=hwnd;s.SampleDesc.Count=1;s.Windowed=TRUE;s.SwapEffect=DXGI_SWAP_EFFECT_DISCARD;D3D_FEATURE_LEVEL level=D3D_FEATURE_LEVEL_11_0;check(D3D11CreateDeviceAndSwapChain(nullptr,D3D_DRIVER_TYPE_HARDWARE,nullptr,0,&level,1,D3D11_SDK_VERSION,&s,&swap,&dev,nullptr,&ctx));ComPtr<ID3DBlob> a,b;check(D3DCompile(shader,strlen(shader),nullptr,nullptr,nullptr,"vs","vs_5_0",0,0,&a,nullptr));check(D3DCompile(shader,strlen(shader),nullptr,nullptr,nullptr,"ps","ps_5_0",0,0,&b,nullptr));check(dev->CreateVertexShader(a->GetBufferPointer(),a->GetBufferSize(),nullptr,&vs));check(dev->CreatePixelShader(b->GetBufferPointer(),b->GetBufferSize(),nullptr,&ps));D3D11_INPUT_ELEMENT_DESC e[]={{"POSITION",0,DXGI_FORMAT_R32G32B32_FLOAT,0,0,D3D11_INPUT_PER_VERTEX_DATA,0},{"COLOR",0,DXGI_FORMAT_R32G32B32_FLOAT,0,12,D3D11_INPUT_PER_VERTEX_DATA,0},{"NORMAL",0,DXGI_FORMAT_R32G32B32_FLOAT,0,24,D3D11_INPUT_PER_VERTEX_DATA,0},{"TEXCOORD",0,DXGI_FORMAT_R32G32_FLOAT,0,36,D3D11_INPUT_PER_VERTEX_DATA,0}};check(dev->CreateInputLayout(e,4,a->GetBufferPointer(),a->GetBufferSize(),&layout));
+ D3D11_RASTERIZER_DESC rs{};rs.FillMode=D3D11_FILL_SOLID;rs.CullMode=D3D11_CULL_NONE;rs.DepthClipEnable=TRUE;check(dev->CreateRasterizerState(&rs,&solid));rs.FillMode=D3D11_FILL_WIREFRAME;check(dev->CreateRasterizerState(&rs,&wire));
+ auto box=[&](float x,float y,float z,float w,float h,float d,XMFLOAT3 col){objects.push_back({"Object "+std::to_string(objects.size()),x,y,z,w,h,d,0,col});};
+ box(-120,-.25f,-120,240,.2f,240,{.19f,.22f,.18f});
+ for(int i=-4;i<=4;i++){box(i*20.f-3,-.05f,-100,6,.05f,200,{.18f,.19f,.21f});box(-100,-.04f,i*20.f-3,200,.04f,6,{.18f,.19f,.21f});}
+ for(int i=-4;i<4;i++)for(int j=-4;j<4;j++){float x=i*20.f+5,z=j*20.f+5,h=5.f+((i+4)*3+j+4)%7*2.f;box(x-.5f,0,z-.5f,11,.2f,11,{.48f,.48f,.45f});box(x,.2f,z,10,h,10,{.55f+.04f*((i+4)%3),.46f,.38f});box(x-.15f,h+.2f,z-.15f,10.3f,.35f,10.3f,{.24f,.25f,.26f});for(float y=1.2f;y<h-1;y+=2.4f)for(int k=0;k<4;k++){float off=1+k*2.3f;box(x+off,y,z-.04f,1.2f,1.4f,.05f,{.12f,.27f,.36f});box(x+off,y,z+9.99f,1.2f,1.4f,.05f,{.12f,.27f,.36f});box(x-.04f,y,z+off,.05f,1.4f,1.2f,{.12f,.27f,.36f});box(x+9.99f,y,z+off,.05f,1.4f,1.2f,{.12f,.27f,.36f});}}
+ rebuild();D3D11_BUFFER_DESC d{};d.ByteWidth=sizeof(Constants);d.BindFlags=D3D11_BIND_CONSTANT_BUFFER;check(dev->CreateBuffer(&d,nullptr,&cb));}
+ void rebuild(){ std::vector<Vertex> v;
+ auto quad=[&](XMFLOAT3 a,XMFLOAT3 b,XMFLOAT3 c,XMFLOAT3 d,XMFLOAT3 n,XMFLOAT3 color,float u,float t){Vertex q[]={{a,color,n,{0,0}},{b,color,n,{u,0}},{c,color,n,{u,t}},{d,color,n,{0,t}}};for(int i:{0,1,2,0,2,3})v.push_back(q[i]);};
+ auto box=[&](float x,float y,float z,float w,float h,float d,XMFLOAT3 col){float X=x+w,Y=y+h,Z=z+d;quad({x,y,z},{X,y,z},{X,Y,z},{x,Y,z},{0,0,-1},col,w,h);quad({X,y,Z},{x,y,Z},{x,Y,Z},{X,Y,Z},{0,0,1},col,w,h);quad({x,y,Z},{x,y,z},{x,Y,z},{x,Y,Z},{-1,0,0},col,d,h);quad({X,y,z},{X,y,Z},{X,Y,Z},{X,Y,z},{1,0,0},col,d,h);quad({x,Y,z},{X,Y,z},{X,Y,Z},{x,Y,Z},{0,1,0},col,w,d);quad({x,y,Z},{X,y,Z},{X,y,z},{x,y,z},{0,-1,0},col,w,d);};
+ for(size_t i=0;i<objects.size();++i){auto& o=objects[i];size_t start=v.size();auto col=o.color;if(editing&&i==selected)col={1,.65f,.12f};box(o.x,o.y,o.z,o.w,o.h,o.d,col);float cx=o.x+o.w/2,cz=o.z+o.d/2,co=cos(o.angle),si=sin(o.angle);for(size_t j=start;j<v.size();++j){auto& q=v[j];float px=q.p.x-cx,pz=q.p.z-cz,nx=q.n.x,nz=q.n.z;q.p.x=cx+co*px+si*pz;q.p.z=cz-si*px+co*pz;q.n.x=co*nx+si*nz;q.n.z=-si*nx+co*nz;}}
+ vb.Reset();count=UINT(v.size());if(!count)return;D3D11_BUFFER_DESC d{};d.ByteWidth=UINT(v.size()*sizeof(Vertex));d.BindFlags=D3D11_BIND_VERTEX_BUFFER;D3D11_SUBRESOURCE_DATA data{};data.pSysMem=v.data();check(dev->CreateBuffer(&d,&data,&vb));}
+ void frame(HWND hwnd,float dt){RECT r;GetClientRect(hwnd,&r);UINT w=r.right,h=r.bottom;if(!w||!h){Sleep(20);return;}if(w!=width||h!=height)resize(w,h);auto key=[](int k){return (GetAsyncKeyState(k)&0x8000)!=0;};if(GetForegroundWindow()==hwnd){bool changed=false;if(pressed(VK_F3)){editing=!editing;changed=true;}if(editing){if(pressed(VK_TAB)&&!objects.empty()){selected=(selected+1)%objects.size();changed=true;}if(pressed(VK_INSERT)&&objects.size()<20000){objects.push_back({"New box",x+sin(yaw)*5,y-1,z+cos(yaw)*5,2,2,2,0,{.5f,.6f,.7f}});selected=objects.size()-1;changed=true;}if(pressed(VK_DELETE)&&!objects.empty()){objects.erase(objects.begin()+selected);selected=objects.empty()?0:std::min(selected,objects.size()-1);changed=true;}if(!objects.empty()){auto& o=objects[selected];float dx=float(key(VK_NUMPAD6)-key(VK_NUMPAD4))*dt*4,dz=float(key(VK_NUMPAD8)-key(VK_NUMPAD2))*dt*4,dy=float(key(VK_NUMPAD9)-key(VK_NUMPAD3))*dt*4,rot=float(key('L')-key('J'))*dt,sc=float(key('K')-key('I'))*dt;if(dx||dy||dz||rot||sc){o.x+=dx;o.y+=dy;o.z+=dz;o.angle+=rot;float factor=exp(sc);o.w=std::clamp(o.w*factor,.05f,1000.f);o.h=std::clamp(o.h*factor,.05f,1000.f);o.d=std::clamp(o.d*factor,.05f,1000.f);changed=true;}}if(pressed(VK_F5))save();if(pressed(VK_F9)){if(load())changed=true;else MessageBoxW(hwnd,L"Cannot load scene.eage",L"EAGE",MB_OK);}}if(changed)rebuild();std::wstring title=L"EAGE Studio 0.0.3";if(editing&&!objects.empty()){auto& o=objects[selected];title+=L" | Selected "+std::to_wstring(selected+1)+L"/"+std::to_wstring(objects.size())+L" | XYZ "+std::to_wstring(o.x)+L", "+std::to_wstring(o.y)+L", "+std::to_wstring(o.z);}SetWindowTextW(hwnd,title.c_str());yaw+=(key(VK_RIGHT)-key(VK_LEFT))*dt; POINT p;GetCursorPos(&p);if(key(VK_RBUTTON)){if(dragging){yaw+=(p.x-previous.x)*.003f;pitch=std::clamp(pitch-(p.y-previous.y)*.003f,-1.45f,1.45f);}dragging=true;}else dragging=false;previous=p;bool fkey=key(VK_F2);if(fkey&&!oldF)wireMode=!wireMode;oldF=fkey;float f=float(key('W')-key('S'))*12*dt,side=float(key('D')-key('A'))*12*dt;x+=sin(yaw)*f+cos(yaw)*side;z+=cos(yaw)*f-sin(yaw)*side;y+=float(key('E')-key('Q'))*8*dt;}auto view=XMMatrixLookToLH(XMVectorSet(x,y,z,1),XMVectorSet(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch),0),XMVectorSet(0,1,0,0));Constants c;c.light={.4f,.8f,-.5f,0};XMStoreFloat4x4(&c.m,view*XMMatrixPerspectiveFovLH(XM_PIDIV4,float(w)/h,.1f,500.f));ctx->UpdateSubresource(cb.Get(),0,nullptr,&c,0,0);float clear[]={.35f,.52f,.70f,1};ctx->ClearRenderTargetView(target.Get(),clear);ctx->ClearDepthStencilView(depth.Get(),D3D11_CLEAR_DEPTH|D3D11_CLEAR_STENCIL,1,0);auto t=target.Get();ctx->OMSetRenderTargets(1,&t,depth.Get());D3D11_VIEWPORT vp{0,0,float(w),float(h),0,1};ctx->RSSetViewports(1,&vp);UINT stride=sizeof(Vertex),offset=0;auto buf=vb.Get();ctx->IASetVertexBuffers(0,1,&buf,&stride,&offset);ctx->IASetInputLayout(layout.Get());ctx->RSSetState(wireMode?wire.Get():solid.Get());ctx->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);ctx->VSSetShader(vs.Get(),nullptr,0);auto constant=cb.Get();ctx->VSSetConstantBuffers(0,1,&constant);ctx->PSSetShader(ps.Get(),nullptr,0);if(count)ctx->Draw(count,0);check(swap->Present(1,0));}
+};
+int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,PWSTR,int show){try{WNDCLASSW c{};c.lpfnWndProc=proc;c.hInstance=inst;c.lpszClassName=L"EAGEWindow";c.hCursor=LoadCursor(nullptr,IDC_ARROW);RegisterClassW(&c);HWND w=CreateWindowW(c.lpszClassName,L"EAGE Studio 0.0.3 | Exmusic Games",WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,1280,720,nullptr,nullptr,inst,nullptr);if(!w)throw std::runtime_error("Window creation failed");ShowWindow(w,show);Engine e;e.init(w);auto last=std::chrono::steady_clock::now();MSG msg{};while(true){while(PeekMessage(&msg,nullptr,0,0,PM_REMOVE)){if(msg.message==WM_QUIT)return 0;TranslateMessage(&msg);DispatchMessage(&msg);}auto now=std::chrono::steady_clock::now();float dt=std::chrono::duration<float>(now-last).count();last=now;e.frame(w,dt>.1f?.1f:dt);}}catch(const std::exception& e){MessageBoxA(nullptr,e.what(),"EAGE error",MB_OK|MB_ICONERROR);return 1;}}
