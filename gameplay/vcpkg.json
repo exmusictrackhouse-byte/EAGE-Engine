@@ -1,0 +1,6 @@
+{
+  "name": "eage-stage1",
+  "version-string": "0.1.0",
+  "description": "EAGE etap 1: fizyka, postac TPP, kamera, animacje, nawigacja",
+  "dependencies": [ "bullet3" ]
+}
