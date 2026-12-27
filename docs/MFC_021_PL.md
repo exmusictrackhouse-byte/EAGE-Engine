@@ -6,7 +6,7 @@ Zaczynasz w domu. Wejdź na podwórko przez otwarte wejście. WASD porusza posta
 
 1. Na skrzynce obok auta znajdziesz akumulator. Wyceluj w niego i naciśnij E. Q pozwala zostawić część na ziemi lub stole.
 2. Podejdź do przodu auta od strony reflektorów. B podnosi maskę. Spójrz w komorę i naciśnij E.
-3. Akumulator jest z boku komory, po lewej patrząc od przodu. Przesuń celownik, aż zobaczysz nazwę Akumulator. Kliknij LPM dwa razy. PPM odkręca, R zdejmuje odkręconą część. Zależne części trzeba zdjąć wcześniej.
+3. Akumulator jest z boku komory, po prawej patrząc od przodu. Przesuń celownik, aż zobaczysz nazwę Akumulator. Kliknij LPM dwa razy. PPM odkręca, R zdejmuje odkręconą część. Zależne części trzeba zdjąć wcześniej.
 4. Zamknij maskę klawiszem B. Obok auta naciśnij E, w kabinie I. W dodaje gazu, S hamuje i cofa, A i D skręcają. Spacja hamuje. Zatrzymaj się, I wyłącza silnik, E wysiada.
 5. M otwiera plan okolicy. Podczas oglądania mapy auto nadal jedzie. Zielona kreska pokazuje kierunek patrzenia. Drogi gruntowe prowadzą do złomowiska, mechanika i stacji. Na zakrętach zwolnij.
 

@@ -33,7 +33,7 @@ float4 main(PSInput input):SV_TARGET {
     float3 H=normalize(V+normalize(-gSunDirIntensity.xyz));
     light+=pow(saturate(dot(N,H)),28)*gSurfaceParams.y;
     light+=albedo*gDetailParams.y;
-    float fog=saturate((length(gCameraPos.xyz-input.worldPos)-35)/70)*gFogParams.y;
+    float fog=saturate((length(gCameraPos.xyz-input.worldPos)-55)/390)*gFogParams.y;
     light=lerp(light,gFogColorStart.rgb,fog);
     return float4(pow(saturate(light),1.0/2.2),1);
 }

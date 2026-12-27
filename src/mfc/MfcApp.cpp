@@ -94,7 +94,8 @@ struct Renderer {
     ComPtr<ID3D11Texture2D> back,depth;ComPtr<ID3D11RenderTargetView> target;ComPtr<ID3D11DepthStencilView> depthView;
     ComPtr<ID3D11VertexShader> vs;ComPtr<ID3D11PixelShader> ps;ComPtr<ID3D11InputLayout> layout;
     ComPtr<ID3D11RasterizerState> raster;ComPtr<ID3D11Buffer> frame,object,material;
-    Mesh cube,cylinder;TextHud hud;
+    ComPtr<ID3D11VertexShader> skyVS;ComPtr<ID3D11PixelShader> skyPS;
+    Mesh cube,cylinder,cone;TextHud hud;
     void Init(HWND window,bool warp) {
         DXGI_SWAP_CHAIN_DESC desc{};desc.BufferDesc.Width=Width;desc.BufferDesc.Height=Height;
         desc.BufferDesc.Format=DXGI_FORMAT_R8G8B8A8_UNORM;desc.SampleDesc.Count=1;
@@ -120,6 +121,12 @@ struct Renderer {
         material=ConstantBuffer<MaterialConstants>(device.Get());
         if(!cube.CreateFromData(device.Get(),Mesh::CreateBoxData(2,2,2))||
            !cylinder.CreateFromData(device.Get(),CylinderData()))throw std::runtime_error("MFC primitive upload failed");
+        auto pine=CylinderData();
+        for(auto& vert:pine.vertices)if(vert.position.y>0)vert.position.x=vert.position.z=0;
+        if(!cone.CreateFromData(device.Get(),pine))throw std::runtime_error("Tree mesh");
+        auto sv=Shader(L"shaders/FullscreenVS.hlsl","vs_5_0"),sp=Shader(L"shaders/AlpsPS.hlsl","ps_5_0");
+        Check(device->CreateVertexShader(sv->GetBufferPointer(),sv->GetBufferSize(),nullptr,&skyVS));
+        Check(device->CreatePixelShader(sp->GetBufferPointer(),sp->GetBufferSize(),nullptr,&skyPS));
         hud.Init(device.Get());
     }
     void Begin(Vec3 eye,Vec3 direction,bool flashlight) {
@@ -138,8 +145,14 @@ struct Renderer {
         ID3D11Buffer* f=frame.Get(),*o=object.Get(),*m=material.Get();
         context->VSSetConstantBuffers(0,1,&f);context->PSSetConstantBuffers(0,1,&f);
         context->VSSetConstantBuffers(2,1,&o);context->PSSetConstantBuffers(1,1,&m);
+        context->OMSetRenderTargets(1,&rt,nullptr);
+        context->IASetInputLayout(nullptr);context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+        context->VSSetShader(skyVS.Get(),nullptr,0);context->PSSetShader(skyPS.Get(),nullptr,0);
+        context->Draw(3,0);
+        context->OMSetRenderTargets(1,&rt,depthView.Get());
+        context->IASetInputLayout(layout.Get());context->VSSetShader(vs.Get(),nullptr,0);context->PSSetShader(ps.Get(),nullptr,0);
     }
-    void Shape(Vec3 center,Vec3 half,Vec3 color,bool round=false,float turnX=0,bool highlight=false,bool grid=false,float angle=0) {
+    void Shape(Vec3 center,Vec3 half,Vec3 color,bool round=false,float turnX=0,bool highlight=false,bool grid=false,float angle=0,bool pine=false) {
         ObjectConstants oc;
         const auto matrix=XMMatrixScaling(half.x,half.y,half.z)*XMMatrixRotationX(turnX)*XMMatrixRotationY(angle)*XMMatrixTranslation(center.x,center.y,center.z);
         XMStoreFloat4x4(&oc.world,matrix);XMStoreFloat4x4(&oc.normalWorld,XMMatrixTranspose(XMMatrixInverse(nullptr,matrix)));
@@ -147,7 +160,7 @@ struct Renderer {
         MaterialConstants mc;mc.baseColor={color.x,color.y,color.z,1};mc.surfaceParams={.65f,.14f,0,0};
         mc.detailParams={grid?1.f:0.f,highlight?.22f:0.f,0,0};
         context->UpdateSubresource(object.Get(),0,nullptr,&oc,0,0);context->UpdateSubresource(material.Get(),0,nullptr,&mc,0,0);
-        auto& mesh=round?cylinder:cube;mesh.Bind(context.Get());mesh.Draw(context.Get());
+        auto& mesh=pine?cone:round?cylinder:cube;mesh.Bind(context.Get());mesh.Draw(context.Get());
     }
     void BeginHud() {ID3D11RenderTargetView* rt=target.Get();context->OMSetRenderTargets(1,&rt,nullptr);hud.Begin();}
     void Screenshot(const std::filesystem::path& path) {
@@ -209,7 +222,7 @@ std::vector<GarageBox> yard(){
 void scenery(Renderer& r,const Valley& g,Vec3 eye,const std::vector<GarageBox>& boxes,bool driving,bool hood){
  const Vec3 snow{.78f,.85f,.94f},black{.021f,.029f,.034f},paint{.55f,.065f,.025f};
  auto nearby=[&](Vec3 p){return Length(p-eye)<700;};
- r.Shape({3000,-.17f,-4000},{5001,.15f,5001},snow,false,0,false,true);
+ r.Shape({3000,-.17f,-4000},{5001,.15f,5001},snow);
  if(Length(eye-Vec3{2700,0,-6100})<3550)r.Shape({2700,-.03f,-6100},{2800,.045f,1500},{.04f,.2f,.35f},true);
  for(auto s:roads){
   if(distanceTo(eye,s)>680)continue;
@@ -219,7 +232,7 @@ void scenery(Renderer& r,const Valley& g,Vec3 eye,const std::vector<GarageBox>& 
   for(float side:{-1.f,1.f})
    r.Shape(mid+rightOf(a)*side*(s.dirt?1.f:4.7f),{s.dirt?.2f:.08f,.029f,Length(d)*.5f},s.dirt?Vec3{.25f,.15f,.09f}:snow,false,0,false,false,a);
  }
- for(auto b:boxes)if(nearby(b.center))r.Shape(b.center,b.half,b.color,false,0,false,b.center.y<0);
+ for(auto b:boxes)if(nearby(b.center))r.Shape(b.center,b.half,b.color,false,0,false,false);
  for(int i=1;i<8;i++){
   auto p=places[i].p;
   if(!nearby(p))continue;
@@ -238,8 +251,10 @@ void scenery(Renderer& r,const Valley& g,Vec3 eye,const std::vector<GarageBox>& 
   float h=4+float(k%7);
   r.Shape(p+Vec3{0,h*.25f,0},{.22f,h*.25f,.22f},{.17f,.09f,.05f});
   for(int n=0;n<3;n++){
-   float w=h*(.22f-.052f*n);
-   r.Shape(p+Vec3{0,h*(.4f+.23f*n),0},{w,h*.14f,w},n==2?snow:Vec3{.026f,.115f,.09f},true);
+   float w=h*(.24f-.049f*n);
+   float y=h*(.37f+.205f*n);
+   r.Shape(p+Vec3{0,y,0},{w,h*.25f,w},{.02f,.083f,.076f},true,0,false,false,0,true);
+   r.Shape(p+Vec3{0,y+h*.056f,0},{w*.91f,h*.225f,w*.91f},snow,true,0,false,false,0,true);
   }
  }
  if(!nearby(g.car))return;
@@ -248,12 +263,22 @@ void scenery(Renderer& r,const Valley& g,Vec3 eye,const std::vector<GarageBox>& 
  };
  piece(0,.43f,0,{.92f,.18f,2.13f},paint);
  piece(0,.76f,-.79f,{.92f,.17f,1.32f},paint);
- piece(0,1.55f,-.34f,{.88f,.055f,1.03f},paint);
+ piece(0,1.64f,-.34f,{.88f,.047f,1.03f},paint);
+ piece(0,.82f,-1.77f,{.9f,.16f,.38f},paint);
+ piece(0,.64f,-2.163f,{.32f,.082f,.025f},{.88f,.86f,.69f});
+ piece(0,.92f,2.1f,{.88f,.11f,.062f},paint);
+ for(float h:{.59f,.645f,.7f,.755f})piece(0,h,2.19f,{.43f,.008f,.016f},{.5f,.5f,.48f});
  for(float side:{-1.f,1.f}){
   piece(side*.86f,.76f,1.34f,{.07f,.17f,.82f},paint);
-  for(float z:{-.99f,.63f})piece(side*.83f,1.23f,z,{.06f,.32f,.06f},paint);
+  for(float z:{-.99f,.63f})piece(side*.83f,1.25f,z,{.042f,.37f,.042f},paint);
+  piece(side*.93f,.62f,0,{.018f,.042f,2.1f},black);
+  piece(side*.94f,.84f,-.66f,{.03f,.024f,.12f},black);
+  piece(side*.978f,1.037f,.48f,{.135f,.075f,.045f},black);
+  piece(side*.64f,.8f,-2.166f,{.23f,.08f,.025f},{.79f,.028f,.014f});
+  piece(side*.81f,.68f,2.18f,{.073f,.09f,.016f},{.94f,.36f,.02f});
   for(float z:{-1.42f,1.42f}){
-   piece(side*.92f,.36f,z,{.14f,.36f,.36f},black);
+   r.Shape(g.local(side*.92f,z)+Vec3{0,.36f,0},{.36f,.14f,.36f},black,true,XM_PIDIV2,false,false,g.yaw+XM_PIDIV2);
+   r.Shape(g.local(side*1.092f,z)+Vec3{0,.36f,0},{.085f,.014f,.085f},black,true,XM_PIDIV2,false,false,g.yaw+XM_PIDIV2);
    r.Shape(g.local(side*1.07f,z)+Vec3{0,.36f,0},{.21f,.015f,.21f},{.43f,.48f,.5f},true,XM_PIDIV2,false,false,g.yaw+XM_PIDIV2);
   }
   piece(side*.67f,.68f,2.14f,{.2f,.11f,.035f},{1,.82f,.47f});
@@ -263,7 +288,21 @@ void scenery(Renderer& r,const Valley& g,Vec3 eye,const std::vector<GarageBox>& 
  piece(0,.33f,2.2f,{.95f,.055f,.05f},black);
  if(!hood)piece(0,1.015f,1.37f,{.86f,.055f,.82f},paint);
  else piece(0,1.62f,.70f,{.84f,.69f,.04f},paint);
- if(driving)piece(0,1,.54f,{.84f,.09f,.14f},black);
+ if(driving){
+  piece(0,1,.54f,{.84f,.09f,.14f},black);
+  piece(-.4f,1.12f,.4f,{.22f,.105f,.04f},black);
+  for(float x:{-.49f,-.31f}){
+   r.Shape(g.local(x,.35f)+Vec3{0,1.134f,0},{.073f,.006f,.073f},{.85f,.74f,.50f},true,XM_PIDIV2,false,false,g.yaw);
+   float a=x<-.4f?g.speed*.17f:g.motor.Rpm()*.00085f;
+   for(int k=0;k<11;k++)piece(x-.0055f*k*std::cos(a),1.134f+.0055f*k*std::sin(a),.34f,{.004f,.004f,.005f},paint);
+  }
+  for(int n=0;n<64;n++){
+   float a=n*XM_2PI/64;
+   piece(-.4f+.193f*std::cos(a),1.067f+.193f*std::sin(a),.245f,{.016f,.016f,.018f},black);
+  }
+  piece(-.4f,1.067f,.245f,{.18f,.023f,.018f},black);
+  piece(-.4f,1.067f,.226f,{.058f,.042f,.018f},{.15f,.16f,.16f});
+ }
 }
 Vec3 socket(const Valley& g,unsigned i){
  auto v=PartVisuals[i].offset;
@@ -343,12 +382,12 @@ int RunGarage(HINSTANCE instance,std::wstring_view commandLine) {
                 engine.PickUp(PartId::Battery);engine.MountHeld();
                 engine.Tighten(PartId::Battery);engine.Tighten(PartId::Battery);
                 if(!engine.Start())throw std::runtime_error("Ignition failed");
-                driving=true;game.car={0,0,-33};game.yaw=2.1f;
+                driving=true;game.car={0,0,-33};game.yaw=XM_PI;game.speed=11;
                 message="";yaw=game.yaw;
             }
         }
         ShowWindow(window,smoke?SW_SHOWNOACTIVATE:SW_SHOW);KeyState keys;
-        auto last=std::chrono::steady_clock::now();double fpsTime=0;unsigned fpsFrames=0,totalFrames=0;int fps=0;
+        auto last=std::chrono::steady_clock::now();unsigned totalFrames=0;
         MSG msg{};bool quit=false;
         while(!quit){
             while(PeekMessageW(&msg,nullptr,0,0,PM_REMOVE)){if(msg.message==WM_QUIT){quit=true;break;}TranslateMessage(&msg);DispatchMessageW(&msg);}
@@ -405,8 +444,8 @@ int RunGarage(HINSTANCE instance,std::wstring_view commandLine) {
                 }else game.feet=game.local(-1.6f,0);
             });
             if(!driving&&player.State().position.y< -4)player.Teleport({8,0,-4});
-            if(driving){yaw=game.yaw;pitch=-.085f;}
-            Vec3 eye=driving?game.local(-.4f,-.2f)+Vec3{0,1.37f,0}:player.EyePosition();
+            if(driving){yaw=game.yaw;pitch=-.139f;}
+            Vec3 eye=driving?game.local(-.4f,-.29f)+Vec3{0,1.405f,0}:player.EyePosition();
             Vec3 direction=forward(yaw)*std::cos(pitch)+Vec3{0,std::sin(pitch),0};
             auto aim=[&](Vec3 p,Vec3 h){return RayBox(eye,direction,p,h,Reach).has_value();};
             std::string prompt;
@@ -520,7 +559,7 @@ int RunGarage(HINSTANCE instance,std::wstring_view commandLine) {
             int t=int(game.minutes)%1440;
             line(24,22,std::to_string(t/60)+":"+(t%60<10?"0":"")+std::to_string(t%60)+"   "+std::to_string(game.cash)+" CHF"+(game.parcel?"   PACZKA":""));
             if(!driving)hud.Rect(638,358,4,4,1,.8f,.45f);
-            if(driving)line(470,660,std::to_string(int(game.speed*3.6f))+" KM/H   "+std::to_string(int(engine.Rpm()))+" RPM   "+std::to_string(int(game.fuel))+" L");
+            if(driving)line(790,660,std::to_string(int(game.speed*3.6f))+" KM/H   "+std::to_string(int(engine.Rpm()))+" RPM   "+std::to_string(int(std::round(game.fuel)))+" L");
             if(!prompt.empty())line(640-float(prompt.size())*4.5f,555,prompt);
             if(notice>0)line(24,610,message);
             if(engine.HeldPart())line(24,650,std::string(GetPartDefinition(*engine.HeldPart()).name)+"  Q odloz");
