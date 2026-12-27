@@ -1,0 +1,17 @@
+assets/asylum_v03_complete_world.obj: 9144 vertices, 4572 triangles, 8 batches
+assets/collisions/col_asylum_basement.obj: 120 vertices, 60 triangles, 1 batches
+assets/collisions/col_asylum_shell.obj: 168 vertices, 84 triangles, 1 batches
+assets/collisions/col_door_single.obj: 24 vertices, 12 triangles, 1 batches
+assets/collisions/col_gate_wing.obj: 24 vertices, 12 triangles, 1 batches
+assets/interactives/int_cctv_camera.obj: 96 vertices, 48 triangles, 3 batches
+assets/interactives/int_door_metal_tech.obj: 120 vertices, 60 triangles, 2 batches
+assets/interactives/int_door_wood_single.obj: 144 vertices, 72 triangles, 3 batches
+assets/interactives/int_gate_fence_wing.obj: 312 vertices, 156 triangles, 1 batches
+assets/modules/mod_asylum_basement.obj: 840 vertices, 420 triangles, 3 batches
+assets/modules/mod_asylum_ext_shell.obj: 1992 vertices, 996 triangles, 2 batches
+assets/modules/mod_asylum_exterior_env.obj: 3192 vertices, 1596 triangles, 6 batches
+assets/modules/mod_asylum_floor_f0.obj: 1008 vertices, 504 triangles, 4 batches
+assets/modules/mod_asylum_floor_f1.obj: 1008 vertices, 504 triangles, 4 batches
+assets/modules/mod_asylum_props_pack.obj: 672 vertices, 336 triangles, 4 batches
+assets/modules/mod_asylum_stairwell.obj: 1104 vertices, 552 triangles, 2 batches
+assets/modules/mod_asylum_window_barred.obj: 240 vertices, 120 triangles, 3 batches

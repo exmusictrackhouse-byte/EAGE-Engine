@@ -1,0 +1,24 @@
+Internal ctest changing into directory: /tmp/eage010-build
+Test project /tmp/eage010-build
+    Start 1: asylum_walk_test
+1/6 Test #1: asylum_walk_test .................   Passed    0.01 sec
+    Start 2: asylum_stairs_test
+2/6 Test #2: asylum_stairs_test ...............   Passed    0.03 sec
+    Start 3: sectors_test
+3/6 Test #3: sectors_test .....................   Passed    0.14 sec
+    Start 4: asylum_rooms_test
+4/6 Test #4: asylum_rooms_test ................   Passed    0.10 sec
+    Start 5: asylum_corridors_test
+5/6 Test #5: asylum_corridors_test ............   Passed    0.36 sec
+    Start 6: eage_tests
+6/6 Test #6: eage_tests .......................   Passed    0.04 sec
+
+100% tests passed, 0 tests failed out of 6
+
+Total Test time (real) =   0.69 sec
+/tmp/eage010/assets/asylum_v04/asylum_v04_world.obj: 123376 vertices, 60304 triangles, 19 batches
+60304 triangles; 863 sectors; 46047 visible triangles; 46579 submitted after range merging; 42 draw calls from spawn
+120 room entrances tested
+65 corridor segments crossed
+
+Uruchomiono 41 testow, niezaliczone: 0

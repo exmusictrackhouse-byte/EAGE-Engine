@@ -1,0 +1,6 @@
+EAGE 0.1.3 – Graphics Overhaul
+Uruchomienie: rozpakuj do nowego folderu, uruchom build.bat, następnie build\Release\EAGE.exe. Zachowaj poprzednią działającą wersję.
+Zmiany: nowe proceduralne tekstury z mapami normalnych, osobne materiały piwnicy, oddziałów i najwyższego piętra, skala cegieł, oznaczenia kondygnacji i radiowęzła, klamki, wygaszone oprawy, zróżnicowana barwa światła, delikatne cieniowanie przy podłodze, łagodniejsze przepalenia i odblaski lamp na wysokich ustawieniach. Zachowano wszystkie pomieszczenia, schody i kolizje 0.1.2 (identyczne pliki danych).
+F6/F7/F8/F9: jakość niska/średnia/wysoka/ultra; F8/F9 włączają normal mapping; F11: opcjonalny cień latarki przy wysokich/ultra; F4: VSync.
+Testy Linux Release: 6/6 CTest, import OBJ: 200800 wierzchołków, 93916 trójkątów, 31 grup materiałów, 212 źródeł światła, 1934 bryły kolizyjne. Wszystkie PNG odczytane, ścieżki MTL zweryfikowane. Nie testowano kompilacji D3D11/HLSL na Windows, rzeczywistego wyglądu ani FPS. Tekstury są proceduralne, nie fotogrametryczne. Brak nowych interakcji i audio. Nie dodano SSAO ani pełnych dynamicznych cieni.
+Regeneracja: python blender_scripts/generate_asylum_v013.py (Pillow, numpy); niepotrzebna do uruchomienia gry.

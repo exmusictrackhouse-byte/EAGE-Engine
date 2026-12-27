@@ -1,0 +1,2 @@
+# EAGE 0.0.4 – graphics preparation
+Corrected Gemini source snapshot, not yet integrated with main.cpp. ObjectConstants now requires normalWorld = transpose(inverse(world)); upload row-major matrices, initialize world and normalWorld to identity for static world geometry. Mesh dynamic updates require unchanged vertex count. GPU timing validity is reset each frame; recommendations may fall back to CPU timing. No Windows build or HLSL compilation performed. Next: CMake wiring, WIC texture decoding, OBJ/MTL importer and rendering integration. Existing Blender scripts unchanged.

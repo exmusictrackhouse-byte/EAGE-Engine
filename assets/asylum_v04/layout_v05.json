@@ -1,0 +1,1205 @@
+{
+  "room_count": 120,
+  "rooms": [
+    {
+      "level": -1,
+      "name": "Boiler service",
+      "x": -69.06907436904272,
+      "z": -30.35,
+      "door_x": -69.06907436904272,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": -1,
+      "name": "Laundry",
+      "x": -52.71907436904272,
+      "z": -30.35,
+      "door_x": -52.71907436904272,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": -1,
+      "name": "Electrical",
+      "x": -32.11496343224293,
+      "z": -30.35,
+      "door_x": -32.11496343224293,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": -1,
+      "name": "Archive",
+      "x": -15.114963432242932,
+      "z": -30.35,
+      "door_x": -15.114963432242932,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": -1,
+      "name": "Workshop",
+      "x": 12.735099682455004,
+      "z": -30.35,
+      "door_x": 12.735099682455004,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": -1,
+      "name": "Storage",
+      "x": 29.735099682455004,
+      "z": -30.35,
+      "door_x": 29.735099682455004,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": -1,
+      "name": "Ventilation",
+      "x": 52.269899113746646,
+      "z": -30.35,
+      "door_x": 52.269899113746646,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": -1,
+      "name": "Maintenance",
+      "x": 68.61989911374665,
+      "z": -30.35,
+      "door_x": 68.61989911374665,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": -1,
+      "name": "Boiler service",
+      "x": -61.35,
+      "z": -10.5,
+      "door_x": -61.35,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": -1,
+      "name": "Laundry",
+      "x": -22.0,
+      "z": -10.5,
+      "door_x": -22.0,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": -1,
+      "name": "Electrical",
+      "x": 22.0,
+      "z": -10.5,
+      "door_x": 22.0,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": -1,
+      "name": "Archive",
+      "x": 61.35,
+      "z": -10.5,
+      "door_x": 61.35,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": -1,
+      "name": "Workshop",
+      "x": -61.35,
+      "z": 10.5,
+      "door_x": -61.35,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": -1,
+      "name": "Storage",
+      "x": -22.0,
+      "z": 10.5,
+      "door_x": -22.0,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": -1,
+      "name": "Ventilation",
+      "x": 22.0,
+      "z": 10.5,
+      "door_x": 22.0,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": -1,
+      "name": "Maintenance",
+      "x": 61.35,
+      "z": 10.5,
+      "door_x": 61.35,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": -1,
+      "name": "Boiler service",
+      "x": -71.07322737913377,
+      "z": 30.35,
+      "door_x": -71.07322737913377,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": -1,
+      "name": "Laundry",
+      "x": -54.72322737913377,
+      "z": 30.35,
+      "door_x": -54.72322737913377,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": -1,
+      "name": "Electrical",
+      "x": -31.523951987665395,
+      "z": 30.35,
+      "door_x": -31.523951987665395,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": -1,
+      "name": "Archive",
+      "x": -14.523951987665395,
+      "z": 30.35,
+      "door_x": -14.523951987665395,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": -1,
+      "name": "Workshop",
+      "x": 14.009607088450378,
+      "z": 30.35,
+      "door_x": 14.009607088450378,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": -1,
+      "name": "Storage",
+      "x": 31.00960708845038,
+      "z": 30.35,
+      "door_x": 31.00960708845038,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": -1,
+      "name": "Ventilation",
+      "x": 53.32195864157252,
+      "z": 30.35,
+      "door_x": 53.32195864157252,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": -1,
+      "name": "Maintenance",
+      "x": 69.67195864157253,
+      "z": 30.35,
+      "door_x": 69.67195864157253,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 0,
+      "name": "Reception office",
+      "x": -70.57349063062247,
+      "z": -30.35,
+      "door_x": -70.57349063062247,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 0,
+      "name": "Administration",
+      "x": -54.223490630622464,
+      "z": -30.35,
+      "door_x": -54.223490630622464,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 0,
+      "name": "Waiting room",
+      "x": -29.056743196178743,
+      "z": -30.35,
+      "door_x": -29.056743196178743,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 0,
+      "name": "Examination",
+      "x": -12.056743196178745,
+      "z": -30.35,
+      "door_x": -12.056743196178745,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 0,
+      "name": "Kitchen",
+      "x": 14.460114086901948,
+      "z": -30.35,
+      "door_x": 14.460114086901948,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 0,
+      "name": "Cafeteria",
+      "x": 31.460114086901946,
+      "z": -30.35,
+      "door_x": 31.460114086901946,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 0,
+      "name": "Security",
+      "x": 52.886302054623584,
+      "z": -30.35,
+      "door_x": 52.886302054623584,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 0,
+      "name": "Records",
+      "x": 69.23630205462358,
+      "z": -30.35,
+      "door_x": 69.23630205462358,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 0,
+      "name": "Reception office",
+      "x": -61.35,
+      "z": -10.5,
+      "door_x": -61.35,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": 0,
+      "name": "Administration",
+      "x": -22.0,
+      "z": -10.5,
+      "door_x": -22.0,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": 0,
+      "name": "Waiting room",
+      "x": 22.0,
+      "z": -10.5,
+      "door_x": 22.0,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": 0,
+      "name": "Examination",
+      "x": 61.35,
+      "z": -10.5,
+      "door_x": 61.35,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": 0,
+      "name": "Kitchen",
+      "x": -61.35,
+      "z": 10.5,
+      "door_x": -61.35,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": 0,
+      "name": "Cafeteria",
+      "x": -22.0,
+      "z": 10.5,
+      "door_x": -22.0,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": 0,
+      "name": "Security",
+      "x": 22.0,
+      "z": 10.5,
+      "door_x": 22.0,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": 0,
+      "name": "Records",
+      "x": 61.35,
+      "z": 10.5,
+      "door_x": 61.35,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": 0,
+      "name": "Reception office",
+      "x": -70.50739684581579,
+      "z": 30.35,
+      "door_x": -70.50739684581579,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 0,
+      "name": "Administration",
+      "x": -54.157396845815796,
+      "z": 30.35,
+      "door_x": -54.157396845815796,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 0,
+      "name": "Waiting room",
+      "x": -29.077263535819718,
+      "z": 30.35,
+      "door_x": -29.077263535819718,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 0,
+      "name": "Examination",
+      "x": -12.077263535819716,
+      "z": 30.35,
+      "door_x": -12.077263535819716,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 0,
+      "name": "Kitchen",
+      "x": 12.988838643116123,
+      "z": 30.35,
+      "door_x": 12.988838643116123,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 0,
+      "name": "Cafeteria",
+      "x": 29.988838643116125,
+      "z": 30.35,
+      "door_x": 29.988838643116125,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 0,
+      "name": "Security",
+      "x": 54.22315396577701,
+      "z": 30.35,
+      "door_x": 54.22315396577701,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 0,
+      "name": "Records",
+      "x": 70.57315396577701,
+      "z": 30.35,
+      "door_x": 70.57315396577701,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 1,
+      "name": "Patient ward",
+      "x": -70.18765525666814,
+      "z": -30.35,
+      "door_x": -70.18765525666814,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 1,
+      "name": "Nurse station",
+      "x": -53.83765525666814,
+      "z": -30.35,
+      "door_x": -53.83765525666814,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 1,
+      "name": "Bathroom",
+      "x": -30.19901452834825,
+      "z": -30.35,
+      "door_x": -30.19901452834825,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 1,
+      "name": "Therapy",
+      "x": -13.19901452834825,
+      "z": -30.35,
+      "door_x": -13.19901452834825,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 1,
+      "name": "Linen store",
+      "x": 13.258021442877448,
+      "z": -30.35,
+      "door_x": 13.258021442877448,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 1,
+      "name": "Patient room",
+      "x": 30.25802144287745,
+      "z": -30.35,
+      "door_x": 30.25802144287745,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 1,
+      "name": "Patient ward",
+      "x": 53.39941836894124,
+      "z": -30.35,
+      "door_x": 53.39941836894124,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 1,
+      "name": "Nurse station",
+      "x": 69.74941836894124,
+      "z": -30.35,
+      "door_x": 69.74941836894124,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 1,
+      "name": "Bathroom",
+      "x": -61.35,
+      "z": -10.5,
+      "door_x": -61.35,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": 1,
+      "name": "Therapy",
+      "x": -22.0,
+      "z": -10.5,
+      "door_x": -22.0,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": 1,
+      "name": "Linen store",
+      "x": 22.0,
+      "z": -10.5,
+      "door_x": 22.0,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": 1,
+      "name": "Patient room",
+      "x": 61.35,
+      "z": -10.5,
+      "door_x": 61.35,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": 1,
+      "name": "Patient ward",
+      "x": -61.35,
+      "z": 10.5,
+      "door_x": -61.35,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": 1,
+      "name": "Nurse station",
+      "x": -22.0,
+      "z": 10.5,
+      "door_x": -22.0,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": 1,
+      "name": "Bathroom",
+      "x": 22.0,
+      "z": 10.5,
+      "door_x": 22.0,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": 1,
+      "name": "Therapy",
+      "x": 61.35,
+      "z": 10.5,
+      "door_x": 61.35,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": 1,
+      "name": "Linen store",
+      "x": -69.35498535696073,
+      "z": 30.35,
+      "door_x": -69.35498535696073,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 1,
+      "name": "Patient room",
+      "x": -53.00498535696073,
+      "z": 30.35,
+      "door_x": -53.00498535696073,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 1,
+      "name": "Patient ward",
+      "x": -31.66778910749333,
+      "z": 30.35,
+      "door_x": -31.66778910749333,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 1,
+      "name": "Nurse station",
+      "x": -14.66778910749333,
+      "z": 30.35,
+      "door_x": -14.66778910749333,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 1,
+      "name": "Bathroom",
+      "x": 13.188959747044091,
+      "z": 30.35,
+      "door_x": 13.188959747044091,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 1,
+      "name": "Therapy",
+      "x": 30.18895974704409,
+      "z": 30.35,
+      "door_x": 30.18895974704409,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 1,
+      "name": "Linen store",
+      "x": 53.794243614016196,
+      "z": 30.35,
+      "door_x": 53.794243614016196,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 1,
+      "name": "Patient room",
+      "x": 70.1442436140162,
+      "z": 30.35,
+      "door_x": 70.1442436140162,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 2,
+      "name": "Medical office",
+      "x": -68.57446996271418,
+      "z": -30.35,
+      "door_x": -68.57446996271418,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 2,
+      "name": "Medical archive",
+      "x": -52.224469962714174,
+      "z": -30.35,
+      "door_x": -52.224469962714174,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 2,
+      "name": "Group therapy",
+      "x": -32.15267657265694,
+      "z": -30.35,
+      "door_x": -32.15267657265694,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 2,
+      "name": "Chapel",
+      "x": -15.152676572656935,
+      "z": -30.35,
+      "door_x": -15.152676572656935,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 2,
+      "name": "Staff office",
+      "x": 13.6243458481148,
+      "z": -30.35,
+      "door_x": 13.6243458481148,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 2,
+      "name": "Observation",
+      "x": 30.6243458481148,
+      "z": -30.35,
+      "door_x": 30.6243458481148,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 2,
+      "name": "Storage",
+      "x": 53.02715031068977,
+      "z": -30.35,
+      "door_x": 53.02715031068977,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 2,
+      "name": "Medical office",
+      "x": 69.37715031068977,
+      "z": -30.35,
+      "door_x": 69.37715031068977,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 2,
+      "name": "Medical archive",
+      "x": -61.35,
+      "z": -10.5,
+      "door_x": -61.35,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": 2,
+      "name": "Group therapy",
+      "x": -22.0,
+      "z": -10.5,
+      "door_x": -22.0,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": 2,
+      "name": "Radio room",
+      "x": 22.0,
+      "z": -10.5,
+      "door_x": 22.0,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": 2,
+      "name": "Staff office",
+      "x": 61.35,
+      "z": -10.5,
+      "door_x": 61.35,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": 2,
+      "name": "Observation",
+      "x": -61.35,
+      "z": 10.5,
+      "door_x": -61.35,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": 2,
+      "name": "Storage",
+      "x": -22.0,
+      "z": 10.5,
+      "door_x": -22.0,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": 2,
+      "name": "Medical office",
+      "x": 22.0,
+      "z": 10.5,
+      "door_x": 22.0,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": 2,
+      "name": "Medical archive",
+      "x": 61.35,
+      "z": 10.5,
+      "door_x": 61.35,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": 2,
+      "name": "Group therapy",
+      "x": -68.26855205614743,
+      "z": 30.35,
+      "door_x": -68.26855205614743,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 2,
+      "name": "Chapel",
+      "x": -51.91855205614743,
+      "z": 30.35,
+      "door_x": -51.91855205614743,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 2,
+      "name": "Staff office",
+      "x": -30.29121490035041,
+      "z": 30.35,
+      "door_x": -30.29121490035041,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 2,
+      "name": "Observation",
+      "x": -13.291214900350411,
+      "z": 30.35,
+      "door_x": -13.291214900350411,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 2,
+      "name": "Storage",
+      "x": 14.911870089726742,
+      "z": 30.35,
+      "door_x": 14.911870089726742,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 2,
+      "name": "Medical office",
+      "x": 31.91187008972674,
+      "z": 30.35,
+      "door_x": 31.91187008972674,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 2,
+      "name": "Medical archive",
+      "x": 52.26387074424195,
+      "z": 30.35,
+      "door_x": 52.26387074424195,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 2,
+      "name": "Group therapy",
+      "x": 68.61387074424195,
+      "z": 30.35,
+      "door_x": 68.61387074424195,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 3,
+      "name": "Old office",
+      "x": -70.9090896261628,
+      "z": -30.35,
+      "door_x": -70.9090896261628,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 3,
+      "name": "Closed ward",
+      "x": -54.5590896261628,
+      "z": -30.35,
+      "door_x": -54.5590896261628,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 3,
+      "name": "Archive",
+      "x": -29.261549884654187,
+      "z": -30.35,
+      "door_x": -29.261549884654187,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 3,
+      "name": "Maintenance",
+      "x": -12.261549884654187,
+      "z": -30.35,
+      "door_x": -12.261549884654187,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 3,
+      "name": "Observation",
+      "x": 14.707997462950706,
+      "z": -30.35,
+      "door_x": 14.707997462950706,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 3,
+      "name": "Storage",
+      "x": 31.707997462950708,
+      "z": -30.35,
+      "door_x": 31.707997462950708,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 3,
+      "name": "Old office",
+      "x": 53.55107743011892,
+      "z": -30.35,
+      "door_x": 53.55107743011892,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 3,
+      "name": "Closed ward",
+      "x": 69.90107743011893,
+      "z": -30.35,
+      "door_x": 69.90107743011893,
+      "door_z": -23,
+      "approach_z": -21.5,
+      "inside_z": -25.0
+    },
+    {
+      "level": 3,
+      "name": "Archive",
+      "x": -61.35,
+      "z": -10.5,
+      "door_x": -61.35,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": 3,
+      "name": "Maintenance",
+      "x": -22.0,
+      "z": -10.5,
+      "door_x": -22.0,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": 3,
+      "name": "Observation",
+      "x": 22.0,
+      "z": -10.5,
+      "door_x": 22.0,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": 3,
+      "name": "Storage",
+      "x": 61.35,
+      "z": -10.5,
+      "door_x": 61.35,
+      "door_z": -17,
+      "approach_z": -18.5,
+      "inside_z": -15.0
+    },
+    {
+      "level": 3,
+      "name": "Old office",
+      "x": -61.35,
+      "z": 10.5,
+      "door_x": -61.35,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": 3,
+      "name": "Closed ward",
+      "x": -22.0,
+      "z": 10.5,
+      "door_x": -22.0,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": 3,
+      "name": "Archive",
+      "x": 22.0,
+      "z": 10.5,
+      "door_x": 22.0,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": 3,
+      "name": "Maintenance",
+      "x": 61.35,
+      "z": 10.5,
+      "door_x": 61.35,
+      "door_z": 17,
+      "approach_z": 18.5,
+      "inside_z": 15.0
+    },
+    {
+      "level": 3,
+      "name": "Observation",
+      "x": -70.108607485381,
+      "z": 30.35,
+      "door_x": -70.108607485381,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 3,
+      "name": "Storage",
+      "x": -53.758607485381,
+      "z": 30.35,
+      "door_x": -53.758607485381,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 3,
+      "name": "Old office",
+      "x": -30.582861304993564,
+      "z": 30.35,
+      "door_x": -30.582861304993564,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 3,
+      "name": "Closed ward",
+      "x": -13.582861304993564,
+      "z": 30.35,
+      "door_x": -13.582861304993564,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 3,
+      "name": "Archive",
+      "x": 12.312927660765173,
+      "z": 30.35,
+      "door_x": 12.312927660765173,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 3,
+      "name": "Maintenance",
+      "x": 29.312927660765173,
+      "z": 30.35,
+      "door_x": 29.312927660765173,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 3,
+      "name": "Observation",
+      "x": 51.7423269993306,
+      "z": 30.35,
+      "door_x": 51.7423269993306,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    },
+    {
+      "level": 3,
+      "name": "Storage",
+      "x": 68.0923269993306,
+      "z": 30.35,
+      "door_x": 68.0923269993306,
+      "door_z": 23,
+      "approach_z": 21.5,
+      "inside_z": 25.0
+    }
+  ]
+}

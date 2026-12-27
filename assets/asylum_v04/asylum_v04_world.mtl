@@ -1,0 +1,172 @@
+newmtl asphalt
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_asphalt.png
+newmtl bark_old
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_bark_old.png
+newmtl basement_floor
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_basement_floor.png
+newmtl basement_wall
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_basement_wall.png
+newmtl brick
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_brick.png
+newmtl ceiling
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_ceiling.png
+newmtl concrete
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_concrete.png
+newmtl debris
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_debris.png
+newmtl door
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_door.png
+newmtl dry_grass
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_dry_grass.png
+newmtl facade_ruin
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_facade_ruin.png
+newmtl facade_stone
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_facade_stone.png
+newmtl glass
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_glass.png
+newmtl hospital_sign
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_hospital_sign.png
+newmtl lamp
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_lamp.png
+newmtl lamp_off
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_lamp_off.png
+newmtl level_1
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_level_1.png
+newmtl level_2
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_level_2.png
+newmtl level_3
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_level_3.png
+newmtl level_b
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_level_b.png
+newmtl level_g
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_level_g.png
+newmtl linen
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_linen.png
+newmtl medical_tile
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_medical_tile.png
+newmtl metal
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_metal.png
+newmtl office
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_office.png
+newmtl pa_sign
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_pa_sign.png
+newmtl paper_old
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_paper_old.png
+newmtl pipe_old
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_pipe_old.png
+newmtl plaster
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_plaster.png
+newmtl radio
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_radio.png
+newmtl radio_sign
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_radio_sign.png
+newmtl ruin_wall
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_ruin_wall.png
+newmtl rust
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_rust.png
+newmtl sign
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_sign.png
+newmtl soil
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_soil.png
+newmtl upper_floor
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_upper_floor.png
+newmtl ward_floor
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_ward_floor.png
+newmtl wardwall
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_wardwall.png
+newmtl wet_paving
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_wet_paving.png
+newmtl wet_tile
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_wet_tile.png
+newmtl window_dark
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_window_dark.png
+newmtl window_shard
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_window_shard.png
+newmtl wood
+Kd 0.9 0.9 0.9
+d 1
+map_Kd textures/tex_asylum_wood.png
