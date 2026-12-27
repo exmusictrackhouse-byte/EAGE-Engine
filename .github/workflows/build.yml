@@ -37,7 +37,9 @@ jobs:
           Copy-Item build/Release/shaders package/shaders -Recurse
           Copy-Item build/Release/assets package/assets -Recurse
           Copy-Item README.md package/
-          Copy-Item docs/MFC_020_PL.md package/
+          New-Item -ItemType Directory -Force package/docs | Out-Null
+          Copy-Item docs/MFC_020_PL.md package/docs/
+          Set-Content -Path package/BUILD_COMMIT.txt -Value '${{ github.sha }}'
           Copy-Item build/Release/mfc_garage.png package/
           Copy-Item build/Release/mfc_assembled.png package/
       - uses: actions/upload-artifact@v4
