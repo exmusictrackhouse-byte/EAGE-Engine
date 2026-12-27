@@ -161,9 +161,15 @@ struct Renderer {
             ComPtr<IWICBitmapEncoder> encoder;Check(factory->CreateEncoder(GUID_ContainerFormatPng,nullptr,&encoder));
             Check(encoder->Initialize(stream.Get(),WICBitmapEncoderNoCache));ComPtr<IWICBitmapFrameEncode> image;
             Check(encoder->CreateNewFrame(&image,nullptr));Check(image->Initialize(nullptr));Check(image->SetSize(Width,Height));
-            WICPixelFormatGUID format=GUID_WICPixelFormat32bppRGBA;Check(image->SetPixelFormat(&format));
-            if(format!=GUID_WICPixelFormat32bppRGBA)throw std::runtime_error("Unexpected WIC screenshot format");
-            Check(image->WritePixels(Height,mapped.RowPitch,mapped.RowPitch*Height,static_cast<BYTE*>(mapped.pData)));
+            // PNG encoders may negotiate BGRA or BGR instead of the D3D RGBA
+            // surface. Convert to the accepted format rather than assuming it.
+            WICPixelFormatGUID format=GUID_WICPixelFormat32bppBGRA;Check(image->SetPixelFormat(&format));
+            ComPtr<IWICBitmap> source;
+            Check(factory->CreateBitmapFromMemory(Width,Height,GUID_WICPixelFormat32bppRGBA,
+                mapped.RowPitch,mapped.RowPitch*Height,static_cast<BYTE*>(mapped.pData),&source));
+            ComPtr<IWICFormatConverter> converter;Check(factory->CreateFormatConverter(&converter));
+            Check(converter->Initialize(source.Get(),format,WICBitmapDitherTypeNone,nullptr,0,WICBitmapPaletteTypeCustom));
+            Check(image->WriteSource(converter.Get(),nullptr));
             Check(image->Commit());Check(encoder->Commit());
         }catch(...){context->Unmap(staging.Get(),0);throw;}
         context->Unmap(staging.Get(),0);
@@ -322,6 +328,8 @@ int RunGarage(HINSTANCE instance,std::wstring_view commandLine) {
                 if(state.location==PartLocation::Mounted&&cutaway&&(id==PartId::Block||id==PartId::OilPan||id==PartId::CylinderHead||id==PartId::ValveCover))continue;
                 const bool mounted=state.location==PartLocation::Mounted,held=state.location==PartLocation::Held;
                 Vec3 position=mounted?EngineOrigin()+visual.offset:GaragePartSlots()[i];float scale=mounted?1.f:.55f;
+                if(!mounted&&!held)position.y=GarageWorkSurfaceHeight()+scale*(
+                    std::abs(std::cos(visual.turnX))*visual.half.y+std::abs(std::sin(visual.turnX))*visual.half.z);
                 if(held){const Vec3 right{std::cos(yaw),0,-std::sin(yaw)};position=eye+direction*.9f+right*.34f+Vec3{0,-.34f,0};scale=.45f;}
                 const bool highlighted=mounted?(target.kind==TargetKind::Stand&&selected==id):(target.kind==TargetKind::Part&&target.index==i);
                 renderer.Shape(position,visual.half*scale,visual.color,visual.cylinder,visual.turnX,highlighted);
