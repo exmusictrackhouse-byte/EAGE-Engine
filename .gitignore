@@ -1,3 +1,9 @@
 build/
 .vs/
 out/
+*.save
+*.save.tmp
+mfc_error.log
+mfc_garage.png
+mfc_assembled.png
+test-output/
