@@ -1,0 +1,56 @@
+name: EAGE build and MFC checks
+on:
+  push:
+    branches: [main, 'feature/mfc-garage-0.2.0']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DEAGE_WITH_BULLET=OFF
+      - run: cmake --build build --parallel 2
+      - run: ctest --test-dir build --output-on-failure
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -A x64 -DEAGE_WITH_BULLET=OFF
+      - run: cmake --build build --config Release --parallel 2
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - name: Render garage and assembled engine using Direct3D WARP
+        shell: pwsh
+        run: |
+          $first = Start-Process -FilePath build/Release/EAGE.exe -ArgumentList '--warp','--smoke-test' -Wait -PassThru
+          if ($first.ExitCode -ne 0) { throw "Garage render failed: $($first.ExitCode)" }
+          $second = Start-Process -FilePath build/Release/EAGE.exe -ArgumentList '--warp','--smoke-test','--assembled' -Wait -PassThru
+          if ($second.ExitCode -ne 0) { throw "Engine render failed: $($second.ExitCode)" }
+          if (!(Test-Path build/Release/mfc_garage.png) -or !(Test-Path build/Release/mfc_assembled.png)) { throw 'Screenshots missing' }
+      - name: Prepare Windows package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force package | Out-Null
+          Copy-Item build/Release/EAGE.exe package/
+          Copy-Item build/Release/shaders package/shaders -Recurse
+          Copy-Item build/Release/assets package/assets -Recurse
+          Copy-Item README.md package/
+          New-Item -ItemType Directory -Force package/docs | Out-Null
+          Copy-Item docs/MFC_021_PL.md package/docs/
+          Set-Content -Path package/BUILD_COMMIT.txt -Value '${{ github.sha }}'
+          Copy-Item build/Release/mfc_garage.png package/
+          Copy-Item build/Release/mfc_assembled.png package/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EAGE-0.2.1-MFC-Windows-x64
+          path: package/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: windows-failure-logs
+          path: |
+            build/Release/mfc_error.log
+            build/Testing/Temporary/LastTest.log

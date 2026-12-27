@@ -12,11 +12,13 @@ for /f "usebackq delims=" %%V in ("%TEMP%\eage_vs_detect.txt") do goto configure
 for /f "usebackq delims=" %%V in ("%TEMP%\eage_vs_detect.txt") do set "GEN=Visual Studio 17 2022"
 :configure
 echo Using %GEN%
-cmake --fresh -S . -B build -G "%GEN%" -A x64
+cmake -S . -B build -G "%GEN%" -A x64
 if errorlevel 1 goto fail
 cmake --build build --config Release
 if errorlevel 1 goto fail
 echo Build OK: build\Release\EAGE.exe
+ctest --test-dir build -C Release --output-on-failure
+if errorlevel 1 goto fail
 pause
 exit /b 0
 :fail

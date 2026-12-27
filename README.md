@@ -1,11 +1,6 @@
-# EAGE Engine 0.1.9
+# My Frozen Car • EAGE 0.2.1
+Szwajcaria, zima 1997. Wychodzisz z domu po dziadku. Na podwórku stoi twoje auto z dieslem R6. Zdecyduj, czy zaczniesz od krótkiej naprawy, czy od składania silnika.
 
-ExmusicGames • Windows x64 • Direct3D 11 • C++20
+[Instrukcja po polsku](docs/MFC_021_PL.md)
 
-Gałąź `main` zawiera silnik i scenę testową z podłożem oraz sześcianem.
-Pełny projekt Asylum znajduje się na gałęzi `horror`.
-
-Uruchom `build.bat` z zainstalowanym Visual Studio 2022 lub 2026 (C++ Desktop, Windows SDK) oraz aktualnym CMake. Otwórz `build/Release/EAGE.exe`.
-Testy uruchom poleceniem `ctest --test-dir build -C Release --output-on-failure`.
-
-WASD – ruch, strzałki – obrót kamery, spacja – skok, Shift – bieg, Ctrl – kucanie, F – latarka, F2 – swobodna kamera.
+Na Windows x64 rozpakuj cały pakiet z GitHub Actions i uruchom EAGE.exe. Do budowania ze źródeł użyj build.bat, Visual Studio z Desktop C++, Windows SDK i aktualnego CMake. Testy przenośne uruchom przez CMake i CTest. Gałąź horror przechowuje Asylum.
