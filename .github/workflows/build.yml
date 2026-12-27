@@ -38,13 +38,13 @@ jobs:
           Copy-Item build/Release/assets package/assets -Recurse
           Copy-Item README.md package/
           New-Item -ItemType Directory -Force package/docs | Out-Null
-          Copy-Item docs/MFC_020_PL.md package/docs/
+          Copy-Item docs/MFC_021_PL.md package/docs/
           Set-Content -Path package/BUILD_COMMIT.txt -Value '${{ github.sha }}'
           Copy-Item build/Release/mfc_garage.png package/
           Copy-Item build/Release/mfc_assembled.png package/
       - uses: actions/upload-artifact@v4
         with:
-          name: EAGE-0.2.0-MFC-Windows-x64
+          name: EAGE-0.2.1-MFC-Windows-x64
           path: package/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4

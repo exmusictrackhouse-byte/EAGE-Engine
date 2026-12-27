@@ -1,3 +1,4 @@
+#include "mfc/Valley.h"
 #include "MfcApp.h"
 #include "mfc/EngineAssembly.h"
 #include "mfc/GarageScene.h"
@@ -130,7 +131,7 @@ struct Renderer {
         FrameConstants fc;
         XMStoreFloat4x4(&fc.viewProj,XMMatrixLookToLH(XMVectorSet(eye.x,eye.y,eye.z,1),
             XMVectorSet(direction.x,direction.y,direction.z,0),XMVectorSet(0,1,0,0))*
-            XMMatrixPerspectiveFovLH(XM_PIDIV4,float(Width)/Height,.035f,150));
+            XMMatrixPerspectiveFovLH(XM_PIDIV4,float(Width)/Height,.07f,900));
         fc.cameraPos={eye.x,eye.y,eye.z,flashlight?1.f:0.f};fc.sunDirIntensity={.35f,-.9f,.3f,.62f};
         fc.sunColor={.82f,.9f,1,.28f};fc.fogColorStart={.3f,.4f,.48f,35};fc.fogParams={105,1,1,0};
         fc.flashDirection={direction.x,direction.y,direction.z,15};context->UpdateSubresource(frame.Get(),0,nullptr,&fc,0,0);
@@ -138,9 +139,9 @@ struct Renderer {
         context->VSSetConstantBuffers(0,1,&f);context->PSSetConstantBuffers(0,1,&f);
         context->VSSetConstantBuffers(2,1,&o);context->PSSetConstantBuffers(1,1,&m);
     }
-    void Shape(Vec3 center,Vec3 half,Vec3 color,bool round=false,float turnX=0,bool highlight=false,bool grid=false) {
+    void Shape(Vec3 center,Vec3 half,Vec3 color,bool round=false,float turnX=0,bool highlight=false,bool grid=false,float angle=0) {
         ObjectConstants oc;
-        const auto matrix=XMMatrixScaling(half.x,half.y,half.z)*XMMatrixRotationX(turnX)*XMMatrixTranslation(center.x,center.y,center.z);
+        const auto matrix=XMMatrixScaling(half.x,half.y,half.z)*XMMatrixRotationX(turnX)*XMMatrixRotationY(angle)*XMMatrixTranslation(center.x,center.y,center.z);
         XMStoreFloat4x4(&oc.world,matrix);XMStoreFloat4x4(&oc.normalWorld,XMMatrixTranspose(XMMatrixInverse(nullptr,matrix)));
         oc.tintColor=highlight?XMFLOAT4{1.35f,1.12f,.65f,1}:XMFLOAT4{1,1,1,1};
         MaterialConstants mc;mc.baseColor={color.x,color.y,color.z,1};mc.surfaceParams={.65f,.14f,0,0};
@@ -187,43 +188,107 @@ std::optional<float> RayBox(Vec3 origin,Vec3 direction,Vec3 center,Vec3 half,flo
     }
     return enter;
 }
-enum class TargetKind {None,Part,Stand,Fluid};
-struct Target {TargetKind kind=TargetKind::None;unsigned index=0;float distance=Reach;};
-constexpr Vec3 FluidPosition(unsigned index){return {2.7f+float(index)*.55f,.28f,1.2f};}
-Target FindTarget(const physics::IPhysicsWorld& world,const EngineAssembly& engine,Vec3 eye,Vec3 direction) {
-    Target result;const auto blocker=world.Raycast(eye,eye+direction*Reach,physics::kWorldMask);
-    if(blocker.hit)result.distance=blocker.fraction*Reach;
-    auto consider=[&](TargetKind kind,unsigned index,Vec3 center,Vec3 half){
-        const auto distance=RayBox(eye,direction,center,half,result.distance);
-        if(distance&&*distance<result.distance){result={kind,index,*distance};}
-    };
-    for(unsigned i=0;i<PartCount;++i)if(engine.State(static_cast<PartId>(i)).location==PartLocation::OnShelf)
-        consider(TargetKind::Part,i,GaragePartSlots()[i],{.26f,.17f,.32f});
-    consider(TargetKind::Stand,0,{0,1.38f,5},{1.0f,.45f,.92f});
-    for(unsigned i=0;i<3;++i)consider(TargetKind::Fluid,i,FluidPosition(i),{.19f,.28f,.17f});
-    return result;
+const Vec3 bed{11,.32f,-6},sink{11,.52f,-2},table{9,.45f,-6.8f};
+std::vector<GarageBox> yard(){
+ auto boxes=GarageBoxes();
+ // Remove the stand and its markings. Keep the three original benches.
+ std::erase_if(boxes,[](auto b){return b.center.y>=0&&b.center.y<1&&std::abs(b.center.x)<2&&b.center.z>3&&b.center.z<7;});
+ Vec3 timber{.34f,.15f,.065f},white{.85f,.88f,.9f};
+ auto add=[&](Vec3 p,Vec3 h,Vec3 c){boxes.push_back({p,h,c});};
+ for(float z:{-8.f,-.3f})add({9.2f,1.55f,z},{3.2f,1.55f,.1f},timber);
+ for(float z:{-6.55f,-1.55f})add({6,1.55f,z},{.1f,1.55f,1.35f},timber);
+ add({12.3f,1.55f,-4},{.1f,1.55f,4},timber);
+ add({9.2f,3.2f,-4},{3.6f,.2f,4.4f},white);
+ add(bed,{.85f,.32f,1.1f},{.16f,.34f,.41f});
+ add(sink,{.58f,.52f,.45f},white);
+ add(table,{.7f,.45f,.45f},timber);
+ add({2.6f,.24f,-5},{.43f,.24f,.45f},timber);
+ for(int i=1;i<8;i++)add(places[i].p+Vec3{0,2,13},{5,2,3},i==2?Vec3{.7f,.14f,.06f}:timber);
+ return boxes;
 }
-
+void scenery(Renderer& r,const Valley& g,Vec3 eye,const std::vector<GarageBox>& boxes,bool driving,bool hood){
+ const Vec3 snow{.78f,.85f,.94f},black{.021f,.029f,.034f},paint{.55f,.065f,.025f};
+ auto nearby=[&](Vec3 p){return Length(p-eye)<700;};
+ r.Shape({3000,-.17f,-4000},{5001,.15f,5001},snow,false,0,false,true);
+ if(Length(eye-Vec3{2700,0,-6100})<3550)r.Shape({2700,-.03f,-6100},{2800,.045f,1500},{.04f,.2f,.35f},true);
+ for(auto s:roads){
+  if(distanceTo(eye,s)>680)continue;
+  auto d=s.b-s.a;float a=std::atan2(d.x,d.z);
+  auto mid=(s.a+s.b)*.5f;
+  r.Shape(mid+Vec3{0,-.01f,0},{s.dirt?4.f:5.f,.033f,Length(d)*.5f+2},s.dirt?Vec3{.38f,.25f,.14f}:Vec3{.11f,.13f,.15f},false,0,false,false,a);
+  for(float side:{-1.f,1.f})
+   r.Shape(mid+rightOf(a)*side*(s.dirt?1.f:4.7f),{s.dirt?.2f:.08f,.029f,Length(d)*.5f},s.dirt?Vec3{.25f,.15f,.09f}:snow,false,0,false,false,a);
+ }
+ for(auto b:boxes)if(nearby(b.center))r.Shape(b.center,b.half,b.color,false,0,false,b.center.y<0);
+ for(int i=1;i<8;i++){
+  auto p=places[i].p;
+  if(!nearby(p))continue;
+  r.Shape(p+Vec3{0,4.12f,13},{5.4f,.12f,3.4f},snow);
+  for(float x:{-3.f,0.f,3.f})r.Shape(p+Vec3{x,1.6f,9.95f},{.8f,.8f,.1f},{1,.67f,.25f});
+ }
+ // Sparse, deterministic spruce belts. Only draw trees near the camera.
+ for(int i=int(eye.x/21)-9;i<=int(eye.x/21)+9;i++)
+ for(int j=int(eye.z/21)-9;j<=int(eye.z/21)+9;j++){
+  unsigned k=(unsigned(i)*73856093u)^(unsigned(j)*19349663u);
+  Vec3 p{21.f*i+float(k%17),0,21.f*j+float((k>>5)%17)};
+  if(k%3==0||Length(p)<18||lake(p)||nearPlace(p,22)>=0)continue;
+  bool clear=true;
+  for(auto s:roads)if(distanceTo(p,s)<8)clear=false;
+  if(!clear)continue;
+  float h=4+float(k%7);
+  r.Shape(p+Vec3{0,h*.25f,0},{.22f,h*.25f,.22f},{.17f,.09f,.05f});
+  for(int n=0;n<3;n++){
+   float w=h*(.22f-.052f*n);
+   r.Shape(p+Vec3{0,h*(.4f+.23f*n),0},{w,h*.14f,w},n==2?snow:Vec3{.026f,.115f,.09f},true);
+  }
+ }
+ if(!nearby(g.car))return;
+ auto piece=[&](float x,float y,float z,Vec3 h,Vec3 c,float angle=0){
+  r.Shape(g.local(x,z)+Vec3{0,y,0},h,c,false,0,false,false,g.yaw+angle);
+ };
+ piece(0,.43f,0,{.92f,.18f,2.13f},paint);
+ piece(0,.76f,-.79f,{.92f,.17f,1.32f},paint);
+ piece(0,1.55f,-.34f,{.88f,.055f,1.03f},paint);
+ for(float side:{-1.f,1.f}){
+  piece(side*.86f,.76f,1.34f,{.07f,.17f,.82f},paint);
+  for(float z:{-.99f,.63f})piece(side*.83f,1.23f,z,{.06f,.32f,.06f},paint);
+  for(float z:{-1.42f,1.42f}){
+   piece(side*.92f,.36f,z,{.14f,.36f,.36f},black);
+   r.Shape(g.local(side*1.07f,z)+Vec3{0,.36f,0},{.21f,.015f,.21f},{.43f,.48f,.5f},true,XM_PIDIV2,false,false,g.yaw+XM_PIDIV2);
+  }
+  piece(side*.67f,.68f,2.14f,{.2f,.11f,.035f},{1,.82f,.47f});
+  piece(side*.43f,1,-.76f,{.32f,.32f,.12f},black);
+ }
+ piece(0,.68f,2.14f,{.45f,.10f,.04f},black);
+ piece(0,.33f,2.2f,{.95f,.055f,.05f},black);
+ if(!hood)piece(0,1.015f,1.37f,{.86f,.055f,.82f},paint);
+ else piece(0,1.62f,.70f,{.84f,.69f,.04f},paint);
+ if(driving)piece(0,1,.54f,{.84f,.09f,.14f},black);
+}
+Vec3 socket(const Valley& g,unsigned i){
+ auto v=PartVisuals[i].offset;
+ return g.local(-v.x*.84f,1.36f-v.z*.84f)+Vec3{0,.68f+.56f*v.y,0};
+}
 std::filesystem::path SavePath() {
     wchar_t local[32768]{};const DWORD length=GetEnvironmentVariableW(L"LOCALAPPDATA",local,32768);
     const auto root=length>0&&length<32768?std::filesystem::path(local):std::filesystem::current_path();
-    return root/L"ExmusicGames"/L"MFC"/L"garage_v1.save";
+    return root/L"ExmusicGames"/L"MFC"/L"valley_v1.save";
 }
-ActionResult SaveGame(const EngineAssembly& engine) {
+ActionResult SaveGame(const Valley& game) {
     try {
         const auto path=SavePath();std::filesystem::create_directories(path.parent_path());
         auto temporary=path;temporary+=L".tmp";
         std::ofstream file(temporary,std::ios::binary|std::ios::trunc);
-        auto result=engine.Save(file);file.flush();if(!file)return {false,"Nie udalo sie zapisac pliku."};file.close();
-        if(!result)return result;
+        bool result=game.save(file);file.flush();if(!file)return {false,"Nie udalo sie zapisac pliku."};file.close();
+        if(!result||!file)return {false,"Blad zapisu"};
         if(!MoveFileExW(temporary.c_str(),path.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH))
             return {false,"Nie udalo sie zastapic pliku zapisu."};
-        return {true,"Zapisano montaz. F9 wczytuje zapis."};
+        return {true,"Zapisano gre"};
     }catch(const std::exception&){return {false,"Blad dostepu do katalogu zapisu."};}
 }
-ActionResult LoadGame(EngineAssembly& engine) {
+ActionResult LoadGame(Valley& game) {
     std::ifstream file(SavePath(),std::ios::binary);if(!file)return {false,"Brak pliku zapisu. F5 zapisuje postep."};
-    return engine.Load(file);
+    return game.load(file)?ActionResult{true,"Wczytano gre"}:ActionResult{false,"Uszkodzony zapis"};
 }
 struct KeyState {
     std::array<bool,256> previous{},current{};
@@ -249,27 +314,42 @@ int RunGarage(HINSTANCE instance,std::wstring_view commandLine) {
     try {
         wchar_t exe[32768]{};GetModuleFileNameW(nullptr,exe,32768);
         std::filesystem::current_path(std::filesystem::path(exe).parent_path());
-        WNDCLASSW wc{};wc.hInstance=instance;wc.lpfnWndProc=WindowProc;wc.lpszClassName=L"EAGE_MFC020";
+        WNDCLASSW wc{};wc.hInstance=instance;wc.lpfnWndProc=WindowProc;wc.lpszClassName=L"EAGE_MFC021";
         wc.hCursor=LoadCursor(nullptr,IDC_ARROW);RegisterClassW(&wc);
         constexpr DWORD style=WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX;RECT rect{0,0,int(Width),int(Height)};
-        AdjustWindowRect(&rect,style,FALSE);window=CreateWindowW(wc.lpszClassName,L"EAGE 0.2.0 - MFC Garage Prototype",style,
+        AdjustWindowRect(&rect,style,FALSE);window=CreateWindowW(wc.lpszClassName,L"EAGE 0.2.1 - My Frozen Car",style,
             CW_USEDEFAULT,CW_USEDEFAULT,rect.right-rect.left,rect.bottom-rect.top,nullptr,nullptr,instance,nullptr);
         if(!window)throw std::runtime_error("MFC window creation failed");
         Renderer renderer;renderer.Init(window,warp);
-        physics::SimpleWorld world;LoadGarageCollision(world);
-        physics::CharacterController player(world,{},GarageSpawn());physics::FixedStepper stepper;
-        EngineAssembly engine;PartId selected=PartId::Block;std::string message="Podnies blok R6 z lewego stolu i przenies go na stojak.";
-        bool messageOk=true,allowAutosave=true;
-        if(!smoke&&std::filesystem::exists(SavePath())){auto result=LoadGame(engine);message=result.message;messageOk=result.ok;allowAutosave=result.ok;}
-        if(assembled){for(const auto& part:GetPartDefinitions()){if(!engine.PickUp(part.id)||!engine.MountHeld())throw std::runtime_error("Smoke assembly failed");
-                for(unsigned bolt=0;bolt<part.requiredBolts;++bolt)if(!engine.Tighten(part.id))throw std::runtime_error("Smoke bolts failed");}
-            if(!engine.SetFluids({true,true,true})||!engine.Start())throw std::runtime_error("Smoke start failed");}
-        float yaw=0,pitch=0;bool flashlight=false,checklist=true,cutaway=false,vsync=true,jumpPending=false;
-        if(smoke){player.Teleport({2.0f,0,2.1f});yaw=-.53f;pitch=-.10f;}
+        physics::SimpleWorld world;
+        auto boxes=yard();
+        for(auto b:boxes)if(b.collidable)world.AddStaticBox(b.center,b.half);
+        world.AddStaticBox({3000,-.6f,-4000},{5001,.58f,5001});
+        Valley game;
+        auto& engine=game.motor;
+        std::string message="Akumulator lezy na skrzynce przy aucie.  H - pomoc";
+        bool allowAutosave=true;
+        if(!smoke&&std::filesystem::exists(SavePath())){
+            auto result=LoadGame(game);message=result.message;allowAutosave=result.ok;
+        }
+        physics::CharacterController player(world,{},game.feet);
+        physics::FixedStepper stepper;
+        auto carBody=world.AddStaticBox(game.car+Vec3{0,.55f,0},{1,.55f,2.2f});
+        bool driving=false,hood=false,help=false,map=false,flashlight=false,vsync=true,jumpPending=false;
+        float yaw=-XM_PIDIV2,pitch=-.12f,notice=9;
+        if(smoke){
+            player.Teleport({4.3f,0,-9});yaw=-.61f;
+            if(assembled){
+                engine.PickUp(PartId::Battery);engine.MountHeld();
+                engine.Tighten(PartId::Battery);engine.Tighten(PartId::Battery);
+                if(!engine.Start())throw std::runtime_error("Ignition failed");
+                driving=true;game.car={0,0,-33};game.yaw=2.1f;
+                message="";yaw=game.yaw;
+            }
+        }
         ShowWindow(window,smoke?SW_SHOWNOACTIVATE:SW_SHOW);KeyState keys;
         auto last=std::chrono::steady_clock::now();double fpsTime=0;unsigned fpsFrames=0,totalFrames=0;int fps=0;
         MSG msg{};bool quit=false;
-        auto action=[&](ActionResult result){message=std::move(result.message);messageOk=result.ok;};
         while(!quit){
             while(PeekMessageW(&msg,nullptr,0,0,PM_REMOVE)){if(msg.message==WM_QUIT){quit=true;break;}TranslateMessage(&msg);DispatchMessageW(&msg);}
             if(quit)break;
@@ -283,104 +363,191 @@ int RunGarage(HINSTANCE instance,std::wstring_view commandLine) {
                 yaw+=(cursor.x-center.x)*.0023f;pitch-=(cursor.y-center.y)*.0023f;SetCursorPos(center.x,center.y);}
             yaw+=(float(keys.Down(VK_RIGHT))-float(keys.Down(VK_LEFT)))*dt*1.6f;
             pitch+=(float(keys.Down(VK_UP))-float(keys.Down(VK_DOWN)))*dt*1.4f;pitch=std::clamp(pitch,-1.45f,1.45f);
-            physics::CharacterInput movement;
-            movement.moveDirWorld=physics::MakeMoveDir(float(keys.Down('D'))-float(keys.Down('A')),float(keys.Down('W'))-float(keys.Down('S')),yaw);
-            movement.run=keys.Down(VK_SHIFT);movement.crouchHeld=keys.Down(VK_CONTROL);
-            jumpPending|=keys.Pressed(VK_SPACE);
-            stepper.Advance(dt,[&](float tick){movement.jumpPressed=jumpPending;jumpPending=false;world.Step(tick);player.Update(movement,tick);engine.Update(tick,keys.Down('T')?1.f:0.f);});
-            if(player.State().position.y < -5||keys.Pressed(VK_HOME))player.Teleport(GarageSpawn());
-            const Vec3 eye=player.EyePosition();const Vec3 direction{std::sin(yaw)*std::cos(pitch),std::sin(pitch),std::cos(yaw)*std::cos(pitch)};
-            const auto target=FindTarget(world,engine,eye,direction);
-            if(keys.Pressed(VK_TAB))checklist=!checklist;if(keys.Pressed('X'))cutaway=!cutaway;
-            if(keys.Pressed('F'))flashlight=!flashlight;if(keys.Pressed(VK_F4))vsync=!vsync;
-            auto cycle=[&](int directionStep){int index=static_cast<int>(selected);
-                for(unsigned i=0;i<PartCount;++i){index=(index+directionStep+int(PartCount))%int(PartCount);
-                    if(engine.State(static_cast<PartId>(index)).location==PartLocation::Mounted){selected=static_cast<PartId>(index);break;}}};
-            if(keys.Pressed(VK_OEM_4))cycle(-1);if(keys.Pressed(VK_OEM_6))cycle(1);
-            if(keys.Pressed('Q'))action(engine.ReturnHeldToShelf());
-            if(keys.Pressed('E')){
-                if(target.kind==TargetKind::Part)action(engine.PickUp(static_cast<PartId>(target.index)));
-                else if(target.kind==TargetKind::Stand){const auto held=engine.HeldPart();auto result=engine.MountHeld();if(result&&held)selected=*held;action(result);}
-                else if(target.kind==TargetKind::Fluid){auto fluids=engine.Fluids();if(target.index==0)fluids.oil=true;
-                    if(target.index==1)fluids.diesel=true;if(target.index==2)fluids.coolant=true;action(engine.SetFluids(fluids));}
+            auto say=[&](std::string value){message=value;notice=4;};
+            notice-=dt;
+            if(keys.Pressed('M'))map=!map;
+            if(keys.Pressed('H'))help=!help;
+            if(keys.Pressed('F'))flashlight=!flashlight;
+            if(keys.Pressed(VK_F5)){auto res=SaveGame(game);say(res.message);if(res)allowAutosave=true;}
+            if(keys.Pressed(VK_F9)){
+                auto res=LoadGame(game);say(res.message);
+                if(res){driving=false;hood=false;allowAutosave=true;player.Teleport(game.feet);}
             }
-            if(target.kind==TargetKind::Stand){
-                if(keys.Pressed(VK_LBUTTON))action(engine.Tighten(selected));
-                if(keys.Pressed(VK_RBUTTON))action(engine.Loosen(selected));
-                if(keys.Pressed('R'))action(engine.Unmount(selected));
-                if(keys.Pressed('I'))action(engine.Running()?engine.Stop():engine.Start());
-            }else if(keys.Pressed('I'))action({false,"Podejdz do stojaka i skieruj celownik na silnik."});
-            if(keys.Pressed(VK_F5)){auto result=SaveGame(engine);if(result)allowAutosave=true;action(result);}
-            if(keys.Pressed(VK_F9)){auto result=LoadGame(engine);if(result)allowAutosave=true;action(result);}
             if(keys.Down(VK_CONTROL)&&keys.Pressed('N')){
                 if(captured){Capture(window,false);captured=false;}
-                if(MessageBoxW(window,L"Rozpoczac montaz od nowa? Poprzedni postep zostanie zastapiony przy zapisie.",L"Nowy montaz MFC",MB_YESNO|MB_DEFBUTTON2)==IDYES){
-                    engine=EngineAssembly{};selected=PartId::Block;action({true,"Nowy montaz. Zacznij od bloku R6."});}}
-            fpsTime+=rawDt;++fpsFrames;if(fpsTime>=.5){fps=int(std::lround(fpsFrames/fpsTime));fpsTime=0;fpsFrames=0;}
-
-            renderer.Begin(eye,direction,flashlight);
-            for(const auto& box:GarageBoxes())renderer.Shape(box.center,box.half,box.color,false,0,false,box.center.y<0);
-            // Snow beyond the concrete yard and three simple ceiling light strips.
-            renderer.Shape({0,-.2f,3},{60,.04f,60},{.73f,.80f,.84f});
-            for(float z:{3.f,7.f,10.f})renderer.Shape({0,3.21f,z},{1.1f,.025f,.12f},{.95f,.89f,.72f},false,0,true);
-            for(unsigned i=0;i<PartCount;++i){
-                const auto id=static_cast<PartId>(i);const auto& visual=PartVisuals[i];const auto state=engine.State(id);
-                if(state.location==PartLocation::Mounted&&cutaway&&(id==PartId::Block||id==PartId::OilPan||id==PartId::CylinderHead||id==PartId::ValveCover))continue;
-                const bool mounted=state.location==PartLocation::Mounted,held=state.location==PartLocation::Held;
-                Vec3 position=mounted?EngineOrigin()+visual.offset:GaragePartSlots()[i];float scale=mounted?1.f:.55f;
-                if(!mounted&&!held)position.y=GarageWorkSurfaceHeight()+scale*(
-                    std::abs(std::cos(visual.turnX))*visual.half.y+std::abs(std::sin(visual.turnX))*visual.half.z);
-                if(held){const Vec3 right{std::cos(yaw),0,-std::sin(yaw)};position=eye+direction*.9f+right*.34f+Vec3{0,-.34f,0};scale=.45f;}
-                const bool highlighted=mounted?(target.kind==TargetKind::Stand&&selected==id):(target.kind==TargetKind::Part&&target.index==i);
-                renderer.Shape(position,visual.half*scale,visual.color,visual.cylinder,visual.turnX,highlighted);
-                if(mounted&&id==PartId::Block)for(int rib=0;rib<6;++rib)
-                    renderer.Shape(EngineOrigin()+Vec3{0,0,-.5f+rib*.2f},{.285f,.18f,.018f},{.12f,.23f,.25f});
+                int choice=MessageBoxW(window,L"Nowa gra zastapi postep przy zapisie. Tak = rozlozony R6. Nie = brakuje akumulatora.",L"My Frozen Car",MB_YESNOCANCEL|MB_DEFBUTTON3);
+                if(choice!=IDCANCEL){game=Valley(choice==IDNO);player.Teleport(game.feet);driving=false;hood=false;yaw=-XM_PIDIV2;say("Nowy dzien");}
             }
-            const std::array<Vec3,3> fluidColors{{{.84f,.57f,.12f},{.57f,.22f,.10f},{.12f,.40f,.66f}}};
-            for(unsigned i=0;i<3;++i){renderer.Shape(FluidPosition(i),{.18f,.27f,.15f},fluidColors[i],false,0,target.kind==TargetKind::Fluid&&target.index==i);
-                renderer.Shape(FluidPosition(i)+Vec3{0,.3f,0},{.06f,.04f,.05f},{.06f,.07f,.07f});}
-
-            renderer.BeginHud();auto& hud=renderer.hud;
-            hud.Rect(14,14,536,74,.035f,.055f,.065f);hud.Rect(14,14,5,74,.83f,.49f,.16f);
-            hud.Text(30,26,2.7f,"MY FROZEN CAR / GARAZ");hud.Text(30,57,1.45f,"EAGE 0.2.0   R6 DIESEL   PROTOTYP MONTAZU",.63f,.78f,.82f);
-            hud.Rect(14,99,460,99,.04f,.06f,.07f);hud.Text(26,111,1.4f,"WASD RUCH / MYSZ F1 / STRZALKI WIDOK");
-            hud.Text(26,132,1.4f,"E PODNIES-MONTUJ / Q ODLOZ / TAB LISTA");
-            hud.Text(26,153,1.4f,"LPM DOKREC / PPM ODKREC / R ZDEMONTUJ");
-            hud.Text(26,174,1.4f,"[ ] WYBIERZ CZESC / X PRZEKROJ / I START");
-            hud.Rect(14,209,424,54,.04f,.06f,.07f);hud.Text(26,221,1.4f,"F5 ZAPIS / F9 WCZYTAJ / T GAZ TESTOWY");
-            hud.Text(26,242,1.4f,"F LATARKA / HOME POWROT / ESC KURSOR-WYJSCIE");
-            if(checklist){
-                hud.Rect(906,14,360,584,.03f,.05f,.06f);hud.Text(920,28,2,"MONTAZ R6");
-                hud.Text(920,55,1.4f,"GOTOWE "+std::to_string(engine.FullyTightenedCount())+" / 24",.9f,.65f,.28f);
-                for(unsigned i=0;i<PartCount;++i){const auto id=static_cast<PartId>(i);const auto& part=GetPartDefinition(id);const auto& state=engine.State(id);
-                    const bool ready=engine.IsFullyTightened(id);const float y=83+float(i)*19;
-                    if(selected==id)hud.Rect(916,y-4,340,17,.14f,.18f,.18f);
-                    const std::string prefix=ready?"+ ":state.location==PartLocation::Mounted?"> ":state.location==PartLocation::Held?"H ":"- ";
-                    hud.Text(921,y,1.35f,Clip(prefix+part.name,34),ready?.46f:.86f,ready?.87f:.86f,ready?.57f:.84f);
-                    if(state.location==PartLocation::Mounted)hud.Text(1193,y,1.25f,std::to_string(state.tightenedBolts)+"/"+std::to_string(part.requiredBolts),.92f,.64f,.30f);
+            if(driving&&keys.Pressed('I')){
+                if(engine.Running()&&std::abs(game.speed)>.3f)say("Zatrzymaj auto");
+                else say((engine.Running()?engine.Stop():engine.Start()).message);
+            }
+            world.SetEnabled(carBody,!driving);
+            auto extent=forward(game.yaw);
+            world.SetBoxShape(carBody,game.car+Vec3{0,.50f,0},
+                {std::abs(extent.z)+2.2f*std::abs(extent.x),.5f,std::abs(extent.x)+2.2f*std::abs(extent.z)});
+            physics::CharacterInput movement;
+            float steer=float(keys.Down('D'))-float(keys.Down('A'));
+            float gas=float(keys.Down('W'))-float(keys.Down('S'));
+            if(!driving)movement.moveDirWorld=physics::MakeMoveDir(steer,gas,yaw);
+            movement.run=keys.Down(VK_SHIFT)&&game.tired<90&&game.hunger<95&&game.thirst<95;
+            movement.crouchHeld=keys.Down(VK_CONTROL);
+            jumpPending|=!driving&&keys.Pressed(VK_SPACE);
+            stepper.Advance(dt,[&](float tick){
+                if(!active&&!smoke)return;
+                game.tick(tick,driving?gas:0,driving?steer:0,!driving||keys.Down(VK_SPACE));
+                if(!driving){
+                    movement.jumpPressed=jumpPending;jumpPending=false;
+                    auto old=player.State().position;
+                    world.Step(tick);player.Update(movement,tick);
+                    if(!valid(player.State().position))player.Teleport(old);
+                    game.feet=player.State().position;
+                }else game.feet=game.local(-1.6f,0);
+            });
+            if(!driving&&player.State().position.y< -4)player.Teleport({8,0,-4});
+            if(driving){yaw=game.yaw;pitch=-.085f;}
+            Vec3 eye=driving?game.local(-.4f,-.2f)+Vec3{0,1.37f,0}:player.EyePosition();
+            Vec3 direction=forward(yaw)*std::cos(pitch)+Vec3{0,std::sin(pitch),0};
+            auto aim=[&](Vec3 p,Vec3 h){return RayBox(eye,direction,p,h,Reach).has_value();};
+            std::string prompt;
+            bool use=keys.Pressed('E');
+            int focus=-1;
+            int place=nearPlace(eye);
+            bool atCar=Length(math::Horizontal(eye-game.car))<3.6f;
+            auto held=engine.HeldPart();
+            if(driving){
+                if(keys.Pressed('E')&&std::abs(game.speed)<.25f){
+                    auto exit=game.local(-1.65f,0);
+                    if(!valid(exit)||Length(world.ComputePenetration(exit+Vec3{0,.93f,0},.3f,.6f,physics::kWorldMask))>.01f)exit=game.local(1.65f,0);
+                    if(valid(exit)&&Length(world.ComputePenetration(exit+Vec3{0,.93f,0},.3f,.6f,physics::kWorldMask))<.01f){
+                        game.speed=0;driving=false;game.feet=exit;player.Teleport(exit);
+                    }else say("Brak miejsca na wyjscie");
                 }
-                hud.Text(920,551,1.3f,"[ ] WYBOR ZAMONTOWANEJ CZESCI",.58f,.73f,.77f);
-                hud.Text(920,575,1.3f,"TAB UKRYWA LISTE",.58f,.73f,.77f);
+            }else{
+                auto hit=world.Raycast(eye,eye+direction*Reach,physics::kWorldMask);
+                float best=hit.hit?hit.fraction*Reach:Reach;
+                for(unsigned i=0;i<PartCount;i++)if(engine.State(PartId(i)).location==PartLocation::OnShelf){
+                    auto d=RayBox(eye,direction,game.loose[i],{.24f,.15f,.27f},best);
+                    if(d&&*d<best){best=*d;focus=int(i);}
+                }
+                bool bay=atCar&&aim(game.local(0,1.45f)+Vec3{0,.9f,0},{1,.56f,1});
+                if(held&&keys.Pressed('Q')){
+                    Vec3 end=eye+direction*1.65f;
+                    auto block=world.SweepCapsule(eye,end,.28f,0,physics::kWorldMask);
+                    if(block.hit)end=eye+direction*std::max(0.f,block.fraction*1.65f-.05f);
+                    auto floor=world.Raycast(end,end-Vec3{0,8,0},physics::kWorldMask);
+                    if(floor.hit&&valid(end)&&floor.point.y<5&&floor.body!=carBody){
+                        game.loose[unsigned(*held)]=floor.point+Vec3{0,.11f,0};
+                        engine.ReturnHeldToShelf();say("Odlozono");
+                    }else say("Znajdz miejsce na ziemi");
+                }else if(!held&&focus>=0){
+                    prompt="E  "+std::string(GetPartDefinition(PartId(focus)).name);
+                    if(use)say(engine.PickUp(PartId(focus)).message);
+                }else if(bay&&hood){
+                    if(held){
+                        prompt="E  Zamontuj "+std::string(GetPartDefinition(*held).name);
+                        if(use)say(engine.MountHeld().message);
+                    }else{
+                        float nearest=Reach;
+                        for(unsigned i=0;i<PartCount;i++)if(engine.State(PartId(i)).location==PartLocation::Mounted){
+                            auto p=socket(game,i);
+                            float t=Dot(p-eye,direction),d=Length(p-eye-direction*t);
+                            if(t>0&&t<3.7f&&d<nearest){nearest=d;focus=int(i);}
+                        }
+                        if(focus>=0){
+                            auto id=PartId(focus);auto& def=GetPartDefinition(id);
+                            prompt=std::string(def.name)+"  "+std::to_string(engine.State(id).tightenedBolts)+"/"+std::to_string(def.requiredBolts)+"  LPM +  PPM -  R zdejmij";
+                            if(keys.Pressed(VK_LBUTTON))say(engine.Tighten(id).message);
+                            if(keys.Pressed(VK_RBUTTON))say(engine.Loosen(id).message);
+                            if(keys.Pressed('R'))say(engine.Unmount(id).message);
+                        }
+                    }
+                    prompt+="  B maska";
+                }else if(atCar){
+                    prompt=hood?"B  Zamknij maske":"B  Maska    E  Wsiadz";
+                    if(use&&!hood&&!held){driving=true;say("I zaplon   WASD jazda   Spacja hamulec   M mapa");}
+                }else if(aim(bed,{.85f,.32f,1.1f})){
+                    prompt="E  Spij 8 godzin";
+                    if(use){game.tired=0;game.minutes+=480;game.hunger=std::min(100.f,game.hunger+20);game.thirst=std::min(100.f,game.thirst+25);}
+                }else if(aim(sink,{.58f,.52f,.45f})){
+                    prompt="E  Napij sie";if(use)game.thirst=0;
+                }else if(aim(table,{.7f,.45f,.45f})){
+                    prompt="E  Zjedz chleb  x"+std::to_string(game.food);
+                    if(use&&game.food){--game.food;game.hunger=0;}
+                }else if(place>0){
+                    const char* labels[]={"","Sklep - 2 chleby / 4 CHF","Stacja - 10 L / 10 CHF","Mechanik - oddaj paczke","Zlom","Tartak","Zaklad - odbierz paczke","Cmentarz"};
+                    prompt=labels[place];if(place==1||place==2||place==3||place==6){
+                        prompt+="   E";
+                        if(use){
+                            if(place==2&&nearPlace(game.car)!=2)say("Podjedz samochodem");
+                            else say(game.service(place));
+                        }
+                    }
+                }
+                if(atCar&&keys.Pressed('B')&&!driving)hood=!hood;
+                for(unsigned i=0;i<3;i++)if(aim({3.4f+i*.54f,.3f,-1},{.2f,.32f,.2f})){
+                    prompt=i==0?"E  Olej":i==1?"E  Diesel":"E  Chlodziwo";
+                    if(use&&!held){
+                        if(Length(game.car-Vec3{0,0,-4})>7)say("Podjedz do domu");
+                        else{
+                            auto f=engine.Fluids();if(i==0)f.oil=true;if(i==1)f.diesel=true;if(i==2)f.coolant=true;
+                            auto res=engine.SetFluids(f);if(i==1&&res&&game.fuel==0)game.fuel=3;say(res.message);
+                        }
+                    }
+                }
             }
-            hud.Rect(14,610,1252,96,.03f,.05f,.06f);
-            std::string prompt="Podejdz do czesci lub stojaka. Zasieg interakcji: 2.8 m.";
-            if(target.kind==TargetKind::Part)prompt="E PODNIES: "+std::string(GetPartDefinition(static_cast<PartId>(target.index)).name);
-            if(target.kind==TargetKind::Stand){const auto& state=engine.State(selected);const auto& def=GetPartDefinition(selected);
-                prompt=engine.HeldPart()?"E ZAMONTUJ: "+std::string(GetPartDefinition(*engine.HeldPart()).name):
-                    "STOJAK: "+std::string(def.name)+"  SRUBY "+std::to_string(state.tightenedBolts)+"/"+std::to_string(def.requiredBolts);}
-            if(target.kind==TargetKind::Fluid)prompt=std::string("E UZUPELNIJ: ")+(target.index==0?"OLEJ SILNIKOWY":target.index==1?"DIESEL":"CHLODZIWO");
-            hud.Text(30,624,1.8f,Clip(prompt,108),.97f,.76f,.40f);
-            hud.Text(30,650,1.5f,Clip(message,128),messageOk?.68f:1.f,messageOk?.86f:.48f,messageOk?.75f:.38f);
-            const auto fluids=engine.Fluids();std::string status="OLEJ "+std::string(fluids.oil?"OK":"BRAK")+"  DIESEL "+(fluids.diesel?"OK":"BRAK")+
-                "  CHLODZIWO "+(fluids.coolant?"OK":"BRAK")+"  RPM "+std::to_string(int(engine.Rpm()))+"  FPS "+std::to_string(fps);
-            if(cutaway)status+="  PRZEKROJ ON";hud.Text(30,680,1.45f,status,.59f,.75f,.81f);
-            const bool hasTarget=target.kind!=TargetKind::None;const float green=hasTarget?.85f:.94f;
-            hud.Rect(632,359,16,2,1,green,hasTarget?.25f:.94f);hud.Rect(639,352,2,16,1,green,hasTarget?.25f:.94f);
+            renderer.Begin(eye,direction,flashlight);
+            scenery(renderer,game,eye,boxes,driving,hood);
+            for(unsigned i=0;i<3;i++)if(Length(eye)<100)renderer.Shape({3.4f+i*.54f,.3f,-1},{.18f,.3f,.15f},{.9f-.4f*i,.32f,.12f+.35f*i});
+            for(unsigned i=0;i<PartCount;i++){
+                auto st=engine.State(PartId(i)).location;
+                auto v=PartVisuals[i];
+                auto p=game.loose[i];float size=.55f,angle=0;
+                if(st==PartLocation::Mounted){
+                    if(!hood)continue;
+                    p=socket(game,i);size=.6f;angle=game.yaw+XM_PI;
+                }else if(st==PartLocation::Held){
+                    p=eye+direction*.9f+rightOf(yaw)*.34f+Vec3{0,-.26f,0};size=.39f;angle=yaw;
+                }else p.y+=size*(v.turnX!=0?v.half.z:v.half.y)-(i==23&&p.y==.63f?.15f:p.y==1.05f?.15f:.11f);
+                if(Length(p-eye)<130)renderer.Shape(p,v.half*size,v.color,v.cylinder,v.turnX,focus==int(i),false,angle);
+                if(st==PartLocation::Mounted&&focus==int(i))renderer.Shape({p.x,1.1f,p.z},{.028f,.03f,.028f},{1,.68f,.12f});
+            }
+            renderer.BeginHud();auto& hud=renderer.hud;
+            auto line=[&](float x,float y,std::string str){
+                hud.Rect(x-8,y-7,16+float(str.size())*9,25,.03f,.055f,.072f);
+                hud.Text(x,y,1.5f,str,.94f,.87f,.68f);
+            };
+            int t=int(game.minutes)%1440;
+            line(24,22,std::to_string(t/60)+":"+(t%60<10?"0":"")+std::to_string(t%60)+"   "+std::to_string(game.cash)+" CHF"+(game.parcel?"   PACZKA":""));
+            if(!driving)hud.Rect(638,358,4,4,1,.8f,.45f);
+            if(driving)line(470,660,std::to_string(int(game.speed*3.6f))+" KM/H   "+std::to_string(int(engine.Rpm()))+" RPM   "+std::to_string(int(game.fuel))+" L");
+            if(!prompt.empty())line(640-float(prompt.size())*4.5f,555,prompt);
+            if(notice>0)line(24,610,message);
+            if(engine.HeldPart())line(24,650,std::string(GetPartDefinition(*engine.HeldPart()).name)+"  Q odloz");
+            if(help||std::max({game.hunger,game.thirst,game.tired})>85)line(24,56,"Glod "+std::to_string(int(game.hunger))+"   Pragnienie "+std::to_string(int(game.thirst))+"   Zmeczenie "+std::to_string(int(game.tired)));
+            if(help){
+                line(24,96,"WASD ruch  F1 mysz  Strzalki widok  E uzyj  Q odloz");
+                line(24,126,"B maska  LPM dokrec  PPM odkrec  R demontaz");
+                line(24,156,"I zaplon w aucie  Spacja hamulec  E wyjdz po zatrzymaniu");
+                line(24,186,"M mapa  F5 zapis  F9 odczyt  Ctrl+N nowa gra  H pomoc");
+            }
+            if(map){
+                hud.Rect(300,30,680,650,.05f,.12f,.14f);
+                auto dot=[&](Vec3 p,float w,Vec3 c){hud.Rect(455+p.x*.058f-w/2,584+p.z*.058f-w/2,w,w,c.x,c.y,c.z);};
+                for(int i=-160;i<=160;i+=3)for(int j=-86;j<=86;j+=3){
+                    Vec3 p{2700+i/.058f,0,-6100+j/.058f};if(lake(p))dot(p,3,{.08f,.32f,.48f});
+                }
+                for(auto s:roads)for(int k=0;k<=100;k++)dot(math::Lerp(s.a,s.b,k*.01f),3,s.dirt?Vec3{.7f,.5f,.3f}:Vec3{.95f,.95f,.92f});
+                for(auto poi:places){dot(poi.p,7,{1,.68f,.2f});line(432+poi.p.x*.058f,560+poi.p.z*.058f,poi.name);}
+                dot(game.car,10,{1,.17f,.12f});dot(eye,5,{.25f,1,.54f});
+                for(int k=1;k<=15;k++)dot(eye+forward(yaw)*(k*18.f),2,{.25f,1,.54f});
+                line(360,636,"Zielony - Ty    Czerwony - Auto    M - zamknij");
+            }
             hud.Draw(renderer.context.Get());++totalFrames;
             if(smoke&&totalFrames==12){renderer.Screenshot(assembled?L"mfc_assembled.png":L"mfc_garage.png");quit=true;}
             Check(renderer.swap->Present(smoke?0:(vsync?1:0),0));
         }
-        if(!smoke&&allowAutosave){const auto result=SaveGame(engine);if(!result)MessageBoxA(nullptr,result.message.c_str(),"MFC - zapis nieudany",MB_OK|MB_ICONWARNING);}
+        if(!smoke&&allowAutosave){const auto result=SaveGame(game);if(!result)MessageBoxA(nullptr,result.message.c_str(),"MFC - zapis nieudany",MB_OK|MB_ICONWARNING);}
         if(captured)Capture(window,false);if(IsWindow(window))DestroyWindow(window);
         if(SUCCEEDED(com))CoUninitialize();return 0;
     }catch(const std::exception& error){
